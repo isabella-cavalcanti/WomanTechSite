@@ -273,6 +273,23 @@ create policy "admins apagam fotos" on storage.objects
     for delete to authenticated
     using (bucket_id = 'projetos' and public.tem_permissao('publicar_projetos'));
 
+-- 3b) Acesso da API às tabelas ----------------------------------
+-- Projetos novos do Supabase podem vir sem acesso automático às tabelas.
+-- Estas linhas liberam o acesso; quem decide O QUE cada pessoa vê
+-- continuam sendo as regras (RLS) acima.
+grant usage on schema public to anon, authenticated;
+grant select, update on public.perfis to authenticated;
+grant select, insert, update, delete on public.pre_cadastros to authenticated;
+grant select on public.projetos to anon, authenticated;
+grant insert, update, delete on public.projetos to authenticated;
+grant execute on function public.nivel_do_papel(text) to anon, authenticated;
+grant execute on function public.meu_nivel() to anon, authenticated;
+grant execute on function public.eh_admin() to anon, authenticated;
+grant execute on function public.tem_permissao(text) to anon, authenticated;
+grant execute on function public.atualizar_meu_nome(text) to authenticated;
+grant execute on function public.senha_trocada() to authenticated;
+grant execute on function public.aplicar_pre_cadastros() to authenticated;
+
 -- =============================================================
 -- 4) PRIMEIRA ADMINISTRADORA (rode uma vez só)
 --    a) Crie sua conta pelo site (Entrar → Criar conta) ou em
