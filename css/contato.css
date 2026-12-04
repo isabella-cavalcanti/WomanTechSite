@@ -1,0 +1,210 @@
+/* CONTATO */
+.contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 25px;
+    align-items: start
+}
+
+.contact-panel,
+.contact-form {
+    padding: 27px;
+    border: 1px solid #ebe5ed;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: var(--shadow)
+}
+
+.contact-panel h2,
+.contact-form h2 {
+    margin-bottom: 10px;
+    color: var(--primary);
+    font-size: 1.4rem
+}
+
+.contact-panel>p:not(.section-kicker),
+.contact-form>p {
+    color: #756b78;
+    font-size: .88rem;
+    line-height: 1.6
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 21px
+}
+
+.contact-symbol {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    font-size: 1.2rem
+}
+
+.contact-item strong,
+.contact-item a,
+.contact-item span:not(.contact-symbol) {
+    display: block
+}
+
+.contact-item strong {
+    margin-bottom: 3px;
+    color: #554a56;
+    font-size: .8rem
+}
+
+.contact-item a,
+.contact-item div>span {
+    color: #746a76;
+    font-size: .83rem;
+    overflow-wrap: anywhere
+}
+
+.contact-item a:hover {
+    text-decoration: underline
+}
+
+.contact-note {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid #eee8ef;
+    color: #857a87;
+    font-size: .78rem;
+    line-height: 1.6
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.contact-form label {
+    margin-top: 5px;
+    color: #5c515d;
+    font-size: .8rem;
+    font-weight: 700
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ded5e0;
+    border-radius: 8px;
+    color: #453b46;
+    background: #fff;
+    font-size: .85rem
+}
+
+.contact-form textarea {
+    resize: vertical
+}
+
+.contact-form button {
+    align-self: flex-start;
+    margin-top: 9px
+}
+
+.form-footnote {
+    margin: 6px 0 0;
+    color: #938995;
+    font-size: .72rem !important
+}
+
+@media(max-width:760px) {
+    .contact-layout {
+        grid-template-columns: 1fr
+    }
+
+    .contact-panel,
+    .contact-form {
+        padding: 21px
+    }
+}
+
+/* Formulário "Leve o WomanTech até você" */
+.contact-group {
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0
+}
+
+.contact-group > legend {
+    margin-bottom: 4px;
+    color: var(--heading);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 800
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px
+}
+
+.contact-grid__full {
+    grid-column: 1 / -1
+}
+
+.contact-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #e1d8e2;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit
+}
+
+.contact-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0
+}
+
+.contact-radios legend {
+    width: 100%;
+    margin-bottom: 6px;
+    font-weight: 700;
+    font-size: .85rem
+}
+
+.contact-radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400
+}
+
+.contact-radios input {
+    width: auto;
+    accent-color: var(--primary)
+}
+
+@media (max-width: 600px) {
+    .contact-grid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+html[data-tema="escuro"] .contact-form select {
+    border-color: var(--border);
+    color: var(--text);
+    background: var(--surface)
+}
+
+html[data-contraste="alto"] .contact-form select {
+    border: 2px solid #000
+}

@@ -1,158 +1,168 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contato - Woman Tech</title>
-    <meta name="description" content="Fale com o WomanTech: oficinas para escolas e ONGs, parcerias e como fazer parte do projeto.">
-
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
-
-    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/style.css">
-    <script src="js/script.js"></script>
+    <title>Contato | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/contato.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/contato.js" defer></script>
 </head>
 
-<body data-page="contato">
+<body>
     <div id="header"></div>
-
     <main>
-    <section class="pt-36 pb-20">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-14">
-                <h1 class="text-4xl font-bold text-[#682857] mb-4">Entre em Contato</h1>
-                <div class="w-24 h-1 bg-[#8d5e81] mx-auto rounded-full mb-6"></div>
-                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Estamos sempre abertos para novas parcerias e colaborações.</p>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb">Início / Contato</p>
+                <h1>Fale com o WomanTech</h1>
+                <p>Quer saber mais sobre o projeto, os cursos ou as formas de participação? Vamos conversar.</p>
             </div>
-
-            <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
-                <div class="flex flex-col md:flex-row">
-                    <!-- Lado roxo: informações -->
-                    <div class="md:w-5/12 bg-gradient-to-br from-[#682857] to-[#8d5e81] p-10 text-white flex flex-col justify-between">
-                        <div>
-                            <h2 class="text-2xl font-bold mb-8">Informações de Contato</h2>
-                            <div class="flex flex-col space-y-6">
-                                <a href="mailto:womantech.fci@gmail.com" class="flex items-center">
-                                    <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mr-4 shrink-0"><i class="fas fa-envelope text-xl"></i></div>
-                                    <div><p class="text-sm opacity-80">Email</p><p class="font-bold break-all">womantech.fci@gmail.com</p></div>
-                                </a>
-                                <a href="https://www.instagram.com/womantech_fci/" target="_blank" rel="noopener" class="flex items-center">
-                                    <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mr-4 shrink-0"><i class="fab fa-instagram text-xl"></i></div>
-                                    <div><p class="text-sm opacity-80">Instagram</p><p class="font-bold">@womantech_fci</p></div>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="mt-12">
-                            <p class="mb-4 font-bold">Siga-nos nas redes sociais</p>
-                            <div class="flex space-x-4">
-                                <a href="https://www.instagram.com/womantech_fci/" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white hover:text-[#682857] transition-all duration-300"><i class="fab fa-instagram"></i></a>
-                                <!-- Quando o WomanTech tiver página no LinkedIn, troque o href abaixo e tire o "hidden" -->
-                                <a href="#" target="_blank" rel="noopener" aria-label="LinkedIn" class="hidden w-10 h-10 rounded-full bg-white/20 items-center justify-center hover:bg-white hover:text-[#682857] transition-all duration-300"><i class="fab fa-linkedin-in"></i></a>
-                            </div>
+        </section>
+        <section class="section">
+            <div class="container contact-layout">
+                <aside class="contact-panel">
+                    <p class="section-kicker">Entre em contato</p>
+                    <h2>Vamos conversar?</h2>
+                    <p>Use os canais oficiais para tirar dúvidas e conhecer as próximas atividades.</p>
+                    <div class="contact-item"><span class="contact-symbol" aria-hidden="true">@</span>
+                        <div><strong>E-mail</strong><a href="mailto:womantech.fci@gmail.com">womantech.fci@gmail.com</a>
                         </div>
                     </div>
-
-                    <!-- Lado branco: formulário -->
-                    <div class="md:w-7/12 p-8 md:p-10">
-                        <h2 class="text-2xl font-bold text-[#682857] mb-2">Leve o Woman Tech até você</h2>
-                        <p class="text-sm text-gray-600 mb-8">Conte um pouco sobre seu grupo e o que gostaria de fazer. Com essas informações, montamos uma proposta e respondemos por e-mail.</p>
-
-                        <form id="form-contato" action="https://formsubmit.co/ajax/womantech.fci@gmail.com" method="POST" novalidate>
-                            <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off">
-                            <input type="hidden" name="_template" value="table">
-                            <input type="hidden" name="_captcha" value="false">
-
-                            <div class="flex items-center gap-2 mb-5 mt-8 first:mt-0">
-                                <span class="w-6 h-6 rounded-full bg-[#682857] text-white text-xs font-bold flex items-center justify-center">1</span>
-                                <h3 class="text-sm font-bold tracking-wide text-[#682857] uppercase" style="font-family:'PT Sans',sans-serif">Quem é você</h3>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div><label for="nome" class="block text-sm text-gray-700 mb-1">Nome *</label><input id="nome" name="nome" type="text" required placeholder="Seu nome" class="form-field"></div>
-                                <div><label for="instituicao" class="block text-sm text-gray-700 mb-1">Instituição / organização</label><input id="instituicao" name="instituicao" type="text" placeholder="Escola, ONG, empresa..." class="form-field"></div>
-                                <div><label for="email" class="block text-sm text-gray-700 mb-1">E-mail *</label><input id="email" name="email" type="email" required placeholder="seu@email.com" class="form-field"></div>
-                                <div><label for="telefone" class="block text-sm text-gray-700 mb-1">Telefone / WhatsApp</label><input id="telefone" name="telefone" type="tel" placeholder="(11) 90000-0000" class="form-field"></div>
-                            </div>
-
-                            <div class="flex items-center gap-2 mb-5 mt-8 first:mt-0">
-                                <span class="w-6 h-6 rounded-full bg-[#682857] text-white text-xs font-bold flex items-center justify-center">2</span>
-                                <h3 class="text-sm font-bold tracking-wide text-[#682857] uppercase" style="font-family:'PT Sans',sans-serif">Público e local</h3>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="sm:col-span-2"><label for="publico" class="block text-sm text-gray-700 mb-1">Qual é o público? *</label>
-                                    <select id="publico" name="publico" required class="form-field">
-                                        <option value="" disabled selected>Selecione</option>
-                                            <option value="Estudantes do ensino fundamental">Estudantes do ensino fundamental</option>
-                                            <option value="Estudantes do ensino médio">Estudantes do ensino médio</option>
-                                            <option value="Universitárias">Universitárias</option>
-                                            <option value="Mulheres em transição de carreira">Mulheres em transição de carreira</option>
-                                            <option value="Empreendedoras">Empreendedoras</option>
-                                            <option value="Professoras / educadoras">Professoras / educadoras</option>
-                                            <option value="Público misto">Público misto</option>
-                                            <option value="Outro">Outro</option>
-                                    </select>
-                                </div>
-                                <div><label for="faixa" class="block text-sm text-gray-700 mb-1">Faixa etária</label><input id="faixa" name="faixa_etaria" type="text" placeholder="Ex.: 12 a 15 anos" class="form-field"></div>
-                                <div><label for="participantes" class="block text-sm text-gray-700 mb-1">Nº aproximado de participantes</label>
-                                    <select id="participantes" name="participantes" class="form-field">
-                                        <option value="Não informado" selected>Selecione</option>
-                                            <option value="Até 15">Até 15</option>
-                                            <option value="16 a 30">16 a 30</option>
-                                            <option value="31 a 60">31 a 60</option>
-                                            <option value="Mais de 60">Mais de 60</option>
-                                    </select>
-                                </div>
-                                <div><label for="cidade" class="block text-sm text-gray-700 mb-1">Cidade / UF *</label><input id="cidade" name="cidade_uf" type="text" required placeholder="Ex.: Barueri / SP" class="form-field"></div>
-                                <div><label for="endereco" class="block text-sm text-gray-700 mb-1">Bairro ou endereço</label><input id="endereco" name="bairro_endereco" type="text" placeholder="Opcional" class="form-field"></div>
-                            </div>
-                            <fieldset class="mt-4">
-                                <legend class="block text-sm text-gray-700 mb-2">Onde a atividade aconteceria?</legend>
-                                <div class="flex flex-wrap gap-2">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="local_atividade" value="Na nossa instituição" class="peer sr-only">
-                                        <span class="inline-block border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-700 transition peer-checked:bg-[#682857] peer-checked:border-[#682857] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#682857] hover:border-[#8d5e81]">Na nossa instituição</span>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="local_atividade" value="No Mackenzie" class="peer sr-only">
-                                        <span class="inline-block border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-700 transition peer-checked:bg-[#682857] peer-checked:border-[#682857] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#682857] hover:border-[#8d5e81]">No Mackenzie</span>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="local_atividade" value="Online" class="peer sr-only">
-                                        <span class="inline-block border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-700 transition peer-checked:bg-[#682857] peer-checked:border-[#682857] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#682857] hover:border-[#8d5e81]">Online</span>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="local_atividade" value="A definir" class="peer sr-only">
-                                        <span class="inline-block border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-700 transition peer-checked:bg-[#682857] peer-checked:border-[#682857] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#682857] hover:border-[#8d5e81]">A definir</span>
-                                    </label>
-                                </div>
-                            </fieldset>
-
-                            <div class="flex items-center gap-2 mb-5 mt-8 first:mt-0">
-                                <span class="w-6 h-6 rounded-full bg-[#682857] text-white text-xs font-bold flex items-center justify-center">3</span>
-                                <h3 class="text-sm font-bold tracking-wide text-[#682857] uppercase" style="font-family:'PT Sans',sans-serif">Como podemos ajudar</h3>
-                            </div>
-                            <div class="space-y-4">
-                                <div><label for="atividade" class="block text-sm text-gray-700 mb-1">Que tipo de atividade você gostaria de receber? *</label><input id="atividade" name="tipo_atividade" type="text" required placeholder="Ex.: oficina de programação, palestra, mentoria..." class="form-field"></div>
-                                <div><label for="periodo" class="block text-sm text-gray-700 mb-1">Período de preferência</label><input id="periodo" name="periodo" type="text" placeholder="Ex.: novembro, às terças pela manhã" class="form-field"></div>
-                                <div><label for="mensagem" class="block text-sm text-gray-700 mb-1">Conte mais sobre a sua ideia *</label><textarea id="mensagem" name="mensagem" rows="4" required placeholder="O que vocês esperam da atividade? Há algum tema de interesse, estrutura disponível (computadores, internet, projetor)?" class="form-field"></textarea></div>
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-4 mt-8">
-                                <button type="submit" class="bg-[#682857] text-white font-bold px-8 py-3 rounded-lg hover:bg-[#8d5e81] transition-all duration-300 shrink-0">Enviar solicitação</button>
-                                <p class="text-xs text-gray-500">* campos obrigatórios. Usamos seus dados apenas para responder a esta solicitação.</p>
-                            </div>
-                            <p id="form-status" role="status" hidden></p>
-                        </form>
+                    <div class="contact-item"><span class="contact-symbol" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+                        <div><strong>Instagram</strong><a href="https://www.instagram.com/womantech_fci/" target="_blank" rel="noopener">@womantech_fci</a></div>
                     </div>
-                </div>
+                </aside>
+                <!-- O envio é feito pelo FormSubmit (js/contato.js).
+                     TESTE: as mensagens vão para im10734949@gmail.com.
+                     Quando o e-mail do WomanTech estiver pronto, troque o e-mail no action abaixo. -->
+                <form class="contact-form" id="contato-form" action="https://formsubmit.co/ajax/im10734949@gmail.com" method="POST" novalidate>
+                    <h2>Leve o WomanTech até você</h2>
+                    <p>Escola, ONG, empresa ou grupo de mulheres? Conte o que vocês precisam e a gente monta uma
+                        proposta. Os campos com * são obrigatórios.</p>
+
+                    <div class="error-summary" id="contato-erros" tabindex="-1" hidden>
+                        <h3>Verifique os campos abaixo:</h3>
+                        <ul></ul>
+                    </div>
+
+                    <fieldset class="contact-group">
+                        <legend>Quem é você</legend>
+                        <div class="contact-grid">
+                            <div>
+                                <label for="name">Nome *</label>
+                                <input id="name" name="nome" type="text" autocomplete="name" aria-describedby="name-erro">
+                                <p class="field-error" id="name-erro" hidden></p>
+                            </div>
+                            <div>
+                                <label for="instituicao">Instituição / organização</label>
+                                <input id="instituicao" name="instituicao" type="text" placeholder="Escola, ONG, empresa...">
+                            </div>
+                            <div>
+                                <label for="email">E-mail *</label>
+                                <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-erro">
+                                <p class="field-error" id="email-erro" hidden></p>
+                            </div>
+                            <div>
+                                <label for="telefone">Telefone / WhatsApp</label>
+                                <input id="telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(11) 90000-0000">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="contact-group">
+                        <legend>Público e local</legend>
+                        <div class="contact-grid">
+                            <div>
+                                <label for="publico">Qual é o público? *</label>
+                                <select id="publico" name="publico" aria-describedby="publico-erro">
+                                    <option value="">Selecione</option>
+                                    <option>Estudantes do ensino fundamental</option>
+                                    <option>Estudantes do ensino médio</option>
+                                    <option>Universitárias</option>
+                                    <option>Mulheres em transição de carreira</option>
+                                    <option>Empreendedoras</option>
+                                    <option>Professoras / educadoras</option>
+                                    <option>Público misto</option>
+                                    <option>Outro</option>
+                                </select>
+                                <p class="field-error" id="publico-erro" hidden></p>
+                            </div>
+                            <div>
+                                <label for="faixa">Faixa etária</label>
+                                <input id="faixa" name="faixa_etaria" type="text" placeholder="Ex.: 12 a 15 anos">
+                            </div>
+                            <div>
+                                <label for="participantes">Nº aproximado de participantes</label>
+                                <select id="participantes" name="participantes">
+                                    <option value="Não informado">Selecione</option>
+                                    <option>Até 15</option>
+                                    <option>16 a 30</option>
+                                    <option>31 a 60</option>
+                                    <option>Mais de 60</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="cidade">Cidade / UF *</label>
+                                <input id="cidade" name="cidade_uf" type="text" placeholder="Ex.: Barueri / SP"
+                                    aria-describedby="cidade-erro">
+                                <p class="field-error" id="cidade-erro" hidden></p>
+                            </div>
+                            <div class="contact-grid__full">
+                                <label for="endereco">Bairro ou endereço</label>
+                                <input id="endereco" name="bairro_endereco" type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+                        <fieldset class="contact-radios">
+                            <legend>Onde seria a atividade?</legend>
+                            <label><input type="radio" name="local_atividade" value="Na nossa instituição"> Na nossa instituição</label>
+                            <label><input type="radio" name="local_atividade" value="No Mackenzie"> No Mackenzie</label>
+                            <label><input type="radio" name="local_atividade" value="Online"> Online</label>
+                            <label><input type="radio" name="local_atividade" value="A definir"> A definir</label>
+                        </fieldset>
+                    </fieldset>
+
+                    <fieldset class="contact-group">
+                        <legend>Como podemos ajudar</legend>
+                        <label for="subject">Que tipo de atividade você gostaria de receber? *</label>
+                        <input id="subject" name="tipo_atividade" type="text"
+                            placeholder="Ex.: oficina de programação, palestra, mentoria..." aria-describedby="subject-erro">
+                        <p class="field-error" id="subject-erro" hidden></p>
+
+                        <label for="periodo">Período de preferência</label>
+                        <input id="periodo" name="periodo" type="text" placeholder="Ex.: novembro, às terças pela manhã">
+
+                        <label for="message">Conte mais sobre a sua ideia *</label>
+                        <textarea id="message" name="mensagem" rows="5"
+                            placeholder="O que vocês esperam da atividade? Há computadores, internet e projetor no local?"
+                            aria-describedby="message-erro"></textarea>
+                        <p class="field-error" id="message-erro" hidden></p>
+                    </fieldset>
+
+                    <!-- Configurações do FormSubmit -->
+                    <input type="hidden" name="_subject" id="assunto-email" value="[Site WomanTech] Nova solicitação">
+                    <input type="hidden" name="_template" value="table">
+                    <input type="hidden" name="_captcha" value="false">
+                    <!-- Campo escondido contra robôs de spam (pessoas não veem) -->
+                    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+
+                    <button class="button button--primary" type="submit" id="contato-enviar">Enviar mensagem <span
+                            aria-hidden="true">→</span></button>
+                    <div class="form-status" id="contato-status" role="status" aria-live="polite" hidden></div>
+                </form>
             </div>
-        </div>
-    </section>
+        </section>
     </main>
-
     <div id="footer"></div>
 </body>
+
 </html>

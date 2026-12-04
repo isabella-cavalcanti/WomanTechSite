@@ -1,0 +1,258 @@
+/* PROVA FINAL */
+.exam-page {
+    min-height: 100vh
+}
+
+.exam-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px clamp(16px, 3vw, 32px);
+    color: #fff;
+    background: #3a1532
+}
+
+.exam-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-heading);
+    font-weight: 800
+}
+
+.exam-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: .9rem
+}
+
+.exam-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.exam-timer {
+    padding: 6px 14px;
+    border-radius: 99px;
+    color: #3a1532;
+    background: #f3e6f0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums
+}
+
+.exam-timer.is-low {
+    color: #fff;
+    background: #b3261e
+}
+
+.exam-full {
+    border-color: #fff;
+    color: #fff;
+    background: transparent
+}
+
+.exam-main {
+    width: min(1100px, calc(100% - 32px));
+    margin: 24px auto 40px
+}
+
+.exam-start {
+    max-width: 680px;
+    margin: 30px auto
+}
+
+.exam-start h1 {
+    color: var(--heading)
+}
+
+.exam-rules {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding-left: 20px
+}
+
+.exam-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 18px;
+    align-items: start
+}
+
+.exam-warning {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid #e3c766;
+    border-radius: 10px;
+    color: #5b4a00;
+    background: #fff6cc;
+    font-weight: 700;
+    font-size: .85rem
+}
+
+.exam-count {
+    margin: 0 0 6px;
+    font-size: .85rem
+}
+
+.exam-question h1 {
+    margin-bottom: 18px;
+    color: var(--heading);
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem)
+}
+
+.exam-options {
+    display: grid;
+    gap: 10px
+}
+
+.exam-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--surface);
+    text-align: left
+}
+
+.exam-option b {
+    flex: none
+}
+
+.exam-option[aria-checked="true"] {
+    border: 3px solid var(--primary);
+    background: var(--surface-soft);
+    font-weight: 700
+}
+
+.exam-option[aria-checked="true"]::after {
+    content: "✓";
+    margin-left: auto;
+    color: var(--primary);
+    font-weight: 800
+}
+
+.exam-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px
+}
+
+.exam-side h2 {
+    margin: 0 0 10px;
+    color: var(--heading);
+    font-size: 1rem
+}
+
+.exam-map {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px
+}
+
+.exam-map button {
+    padding: 7px 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    background: var(--surface);
+    font-weight: 700;
+    font-size: .82rem
+}
+
+.exam-map button.is-answered {
+    color: #fff;
+    background: var(--primary)
+}
+
+.exam-map button[aria-current="true"] {
+    outline: 3px solid var(--secondary);
+    outline-offset: 1px
+}
+
+.exam-info {
+    display: grid;
+    gap: 4px;
+    margin: 14px 0;
+    padding: 0;
+    list-style: none;
+    font-size: .82rem
+}
+
+.exam-finish {
+    width: 100%
+}
+
+.button--outline {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: transparent
+}
+
+@media (max-width: 800px) {
+    .exam-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Temas */
+html[data-tema="escuro"] .exam-top {
+    background: #1d0e19;
+    border-bottom: 1px solid var(--border)
+}
+
+html[data-tema="escuro"] .exam-warning {
+    border-color: #6b5a1c;
+    color: #f5e3a0;
+    background: #33290a
+}
+
+html[data-tema="escuro"] .exam-map button.is-answered {
+    background: #a4588f
+}
+
+html[data-tema="escuro"] :is(.exam-option[aria-checked="true"], .button--outline) {
+    border-color: #f0bfe2;
+    color: #f0bfe2
+}
+
+html[data-contraste="alto"] .exam-top {
+    background: #14000f
+}
+
+html[data-contraste="alto"] :is(.exam-option, .exam-map button) {
+    border: 2px solid #000;
+    color: #000
+}
+
+html[data-contraste="alto"] .exam-option[aria-checked="true"] {
+    border-width: 4px
+}
+
+html[data-contraste="alto"] .exam-map button.is-answered {
+    color: #000;
+    background: #ffd600
+}
+
+html[data-contraste="alto"] .exam-map button[aria-current="true"] {
+    outline: 4px solid #000
+}
+
+html[data-contraste="alto"] .exam-warning {
+    border: 2px solid #000;
+    color: #000;
+    background: #fff3a0
+}
+
+html[data-contraste="alto"] .button--outline {
+    border: 2px solid #000;
+    color: #000
+}

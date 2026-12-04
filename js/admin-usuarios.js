@@ -1,0 +1,441 @@
+// =========================================================
+// PAINEL — abas "Usuários" e "Importar integrantes"
+// Só funciona com o Supabase conectado (js/config.js).
+// Usa: Auth (auth.js), mostrarErro() (script.js) e a biblioteca XLSX.
+// =========================================================
+
+document.addEventListener("admin-pronto", evento => {
+    const eu = evento.detail;
+
+    // Sem Supabase (ou sem ser admin), as duas abas mostram um aviso.
+    if (!Auth.configurado || !Auth.pode(eu, { nivel: "admin" })) {
+        const aviso = Auth.configurado
+            ? "Só admins veem esta aba."
+            : "Esta aba precisa do Supabase conectado (preencha o js/config.js, veja o README).";
+        document.getElementById("lista-usuarios").textContent = aviso;
+        document.getElementById("btn-importar").disabled = true;
+        const st = document.getElementById("imp-status");
+        st.textContent = aviso;
+        st.classList.add("is-error");
+        st.hidden = false;
+        return;
+    }
+
+    const sb = Auth.sb;
+
+    // =====================================================
+    // USUÁRIOS
+    // =====================================================
+    let usuarios = [];
+    const lista = document.getElementById("lista-usuarios");
+
+    async function carregarUsuarios() {
+        lista.textContent = "Carregando...";
+        const { data, error } = await sb.from("perfis").select("*").order("criado_em", { ascending: false });
+
+        if (error) {
+            lista.textContent = "Não foi possível carregar os usuários.";
+            return;
+        }
+
+        usuarios = data;
+        desenharUsuarios();
+    }
+
+    function contar(mostrando) {
+        const nomes = { aluna: "alunas", integrante: "integrantes", lider: "team líderes", admin: "admins" };
+        const partes = Object.keys(NIVEIS).map(k => `${usuarios.filter(u => u.papel === k).length} ${nomes[k]}`);
+        document.getElementById("usuarios-contagem").textContent =
+            `${mostrando} de ${usuarios.length} contas · ${partes.join(" · ")}`;
+    }
+
+    // Monta uma linha de usuária (com textContent, para nada virar HTML).
+    function linhaUsuario(u) {
+        const linha = document.createElement("div");
+        linha.className = "user-row";
+        linha.dataset.user = u.user_id;
+
+        const nome = u.nome || u.email.split("@")[0];
+
+        // Nome e e-mail
+        const topo = document.createElement("div");
+        topo.className = "user-top";
+        const info = document.createElement("div");
+        info.className = "user-info";
+        const nomeEl = document.createElement("strong");
+        nomeEl.textContent = nome + (u.user_id === eu.user_id ? " (você)" : "");
+        const detalhe = document.createElement("small");
+        detalhe.textContent = `${u.email}` + (u.ra ? ` · RA ${u.ra}` : "") +
+            ` · desde ${new Date(u.criado_em).toLocaleDateString("pt-BR")}`;
+        info.append(nomeEl, detalhe);
+
+        // Papel e grupo
+        const campos = document.createElement("div");
+        campos.className = "user-campos";
+        const papel = document.createElement("select");
+        papel.className = "wt-input";
+        papel.dataset.campo = "papel";
+        papel.setAttribute("aria-label", "Papel de " + nome);
+        Object.keys(NIVEIS).forEach(k => {
+            const op = document.createElement("option");
+            op.value = k;
+            op.textContent = NOMES_PAPEL[k];
+            op.selected = u.papel === k;
+            papel.appendChild(op);
+        });
+        const grupo = document.createElement("input");
+        grupo.className = "wt-input";
+        grupo.dataset.campo = "grupo";
+        grupo.maxLength = 60;
+        grupo.placeholder = "Grupo (opcional)";
+        grupo.value = u.grupo || "";
+        grupo.setAttribute("aria-label", "Grupo de " + nome);
+        campos.append(papel, grupo);
+        topo.append(info, campos);
+
+        // Permissões extras + salvar
+        const perms = document.createElement("div");
+        perms.className = "user-perms";
+        Object.entries(PERMISSOES).forEach(([chave, texto]) => {
+            const label = document.createElement("label");
+            const caixa = document.createElement("input");
+            caixa.type = "checkbox";
+            caixa.dataset.perm = chave;
+            caixa.checked = (u.permissoes || []).includes(chave);
+            label.append(caixa, texto);
+            perms.appendChild(label);
+        });
+
+        const salvar = document.createElement("div");
+        salvar.className = "user-salvar";
+        const status = document.createElement("span");
+        status.dataset.status = "";
+        status.className = "admin-small";
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "button button--primary button--small";
+        botao.textContent = "Salvar";
+        botao.hidden = true;
+        botao.dataset.salvar = "";
+        // Senha: link por e-mail (não precisa de nada extra) ou voltar à senha inicial (função admin-contas)
+        const btnLink = document.createElement("button");
+        btnLink.type = "button";
+        btnLink.className = "button button--outline button--small";
+        btnLink.textContent = "Enviar link de nova senha";
+        btnLink.dataset.linkSenha = u.email;
+
+        const btnInicial = document.createElement("button");
+        btnInicial.type = "button";
+        btnInicial.className = "button button--outline button--small";
+        btnInicial.textContent = "Voltar à senha inicial";
+        btnInicial.dataset.senhaInicial = "";
+        btnInicial.disabled = !u.ra;
+        if (!u.ra) btnInicial.title = "Sem RA cadastrado";
+
+        salvar.append(status, btnLink, btnInicial, botao);
+        perms.appendChild(salvar);
+
+        linha.append(topo, perms);
+        ajustarPermissoes(linha);
+        return linha;
+    }
+
+    // Admin já tem todas as permissões: as caixas ficam desligadas.
+    function ajustarPermissoes(linha) {
+        const ehAdmin = linha.querySelector('[data-campo="papel"]').value === "admin";
+        linha.querySelectorAll("[data-perm]").forEach(caixa => caixa.disabled = ehAdmin);
+    }
+
+    function lerLinha(linha) {
+        return {
+            papel: linha.querySelector('[data-campo="papel"]').value,
+            grupo: linha.querySelector('[data-campo="grupo"]').value.trim() || null,
+            permissoes: [...linha.querySelectorAll("[data-perm]:checked")].map(c => c.dataset.perm)
+        };
+    }
+
+    function mudou(u, dados) {
+        return u.papel !== dados.papel ||
+            (u.grupo || null) !== dados.grupo ||
+            [...(u.permissoes || [])].sort().join() !== [...dados.permissoes].sort().join();
+    }
+
+    function desenharUsuarios() {
+        const busca = document.getElementById("busca-usuarios").value.trim().toLowerCase();
+        const filtro = document.getElementById("filtro-papel").value;
+
+        const filtrados = usuarios.filter(u =>
+            (!filtro || u.papel === filtro) &&
+            (!busca || (u.nome || "").toLowerCase().includes(busca) || u.email.toLowerCase().includes(busca)));
+
+        lista.innerHTML = "";
+        filtrados.forEach(u => lista.appendChild(linhaUsuario(u)));
+        if (filtrados.length === 0) lista.textContent = "Ninguém encontrado.";
+        contar(filtrados.length);
+    }
+
+    // Mostra o botão Salvar só quando algo mudou.
+    lista.addEventListener("input", evento => {
+        const linha = evento.target.closest("[data-user]");
+        if (!linha) return;
+        const u = usuarios.find(x => x.user_id === linha.dataset.user);
+        ajustarPermissoes(linha);
+        linha.querySelector("[data-salvar]").hidden = !mudou(u, lerLinha(linha));
+        linha.querySelector("[data-status]").textContent = "";
+    });
+
+    lista.addEventListener("click", async evento => {
+        const linhaClicada = evento.target.closest("[data-user]");
+        if (!linhaClicada) return;
+        const statusLinha = linhaClicada.querySelector("[data-status]");
+
+        // Enviar link de nova senha para o e-mail da pessoa
+        const btnLink = evento.target.closest("[data-link-senha]");
+        if (btnLink) {
+            btnLink.disabled = true;
+            const { error } = await sb.auth.resetPasswordForEmail(btnLink.dataset.linkSenha, {
+                redirectTo: location.href.replace(/admin\.html.*$/, "entrar.html")
+            });
+            btnLink.disabled = false;
+            statusLinha.className = error ? "admin-small imp-erro" : "admin-small imp-ok";
+            statusLinha.textContent = error ? "Não foi possível enviar o link." : "✓ Link enviado para o e-mail";
+            return;
+        }
+
+        // Voltar à senha inicial (Mack@ + RA) — pede um segundo clique
+        const btnInicial = evento.target.closest("[data-senha-inicial]");
+        if (btnInicial) {
+            if (!btnInicial.dataset.confirmar) {
+                btnInicial.dataset.confirmar = "1";
+                btnInicial.textContent = "Clique de novo para confirmar";
+                return;
+            }
+            btnInicial.disabled = true;
+            const { data, error } = await sb.functions.invoke("admin-contas", {
+                body: { acao: "resetar", user_id: linhaClicada.dataset.user }
+            });
+            btnInicial.disabled = false;
+            delete btnInicial.dataset.confirmar;
+            btnInicial.textContent = "Voltar à senha inicial";
+            const ok = !error && data && data.ok;
+            statusLinha.className = ok ? "admin-small imp-ok" : "admin-small imp-erro";
+            statusLinha.textContent = ok
+                ? "✓ Senha voltou para Mack@ + RA. Ela troca no próximo login."
+                : ((data && data.erro) || "Não foi possível. Confira se a função admin-contas foi instalada.");
+            return;
+        }
+
+        const botao = evento.target.closest("[data-salvar]");
+        if (!botao) return;
+
+        const linha = botao.closest("[data-user]");
+        const status = linha.querySelector("[data-status]");
+        const dados = lerLinha(linha);
+
+        botao.disabled = true;
+        const { error } = await sb.from("perfis").update(dados).eq("user_id", linha.dataset.user);
+        botao.disabled = false;
+
+        if (error) {
+            status.className = "admin-small imp-erro";
+            status.textContent = /última administradora/.test(error.message || "")
+                ? "Não dá para remover a última admin."
+                : "Não foi possível salvar.";
+            return;
+        }
+
+        Object.assign(usuarios.find(x => x.user_id === linha.dataset.user), dados);
+        contar(lista.querySelectorAll("[data-user]").length);
+        botao.hidden = true;
+        status.className = "admin-small imp-ok";
+        status.textContent = "✓ Salvo";
+
+        // Tirou o próprio admin? Sai do painel.
+        if (linha.dataset.user === eu.user_id && dados.papel !== "admin") location.replace("area.html");
+    });
+
+    document.getElementById("busca-usuarios").addEventListener("input", desenharUsuarios);
+    document.getElementById("filtro-papel").addEventListener("change", desenharUsuarios);
+    carregarUsuarios();
+
+    // =====================================================
+    // IMPORTAR INTEGRANTES
+    // =====================================================
+    let linhasPlanilha = [];   // [{ email, nome, ra, grupo, ok, motivo }]
+
+    // Acha a coluna pelo começo do nome (sem acento e sem maiúscula).
+    function semAcento(texto) {
+        return String(texto).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    }
+
+    function acharColuna(cabecalhos, palavras) {
+        return cabecalhos.find(c => palavras.some(p => semAcento(c).includes(p)));
+    }
+
+    document.getElementById("arquivo-planilha").addEventListener("change", evento => {
+        const arquivo = evento.target.files[0];
+        const campo = evento.target;
+        if (!arquivo) return;
+
+        const leitor = new FileReader();
+        leitor.onload = () => {
+            try {
+                // A biblioteca XLSX lê tanto Excel quanto CSV.
+                const planilha = XLSX.read(leitor.result, { type: "array" });
+                const aba = planilha.Sheets[planilha.SheetNames[0]];
+                const dados = XLSX.utils.sheet_to_json(aba, { defval: "" });
+
+                if (dados.length === 0) throw new Error("vazia");
+
+                const cabecalhos = Object.keys(dados[0]);
+                const colEmail = acharColuna(cabecalhos, ["e-mail", "email"]);
+                const colNome = acharColuna(cabecalhos, ["nome"]);
+                const colRa = cabecalhos.find(c => /^ra\b|\bra$|registro academico|matricula/.test(semAcento(c)));
+                const colGrupo = acharColuna(cabecalhos, ["grupo", "frente", "equipe"]);
+
+                if (!colEmail) {
+                    mostrarErro(campo, "Não achei a coluna de e-mail. Confira se a planilha tem uma coluna com \"e-mail\" no nome.");
+                    return;
+                }
+                mostrarErro(campo, "");
+
+                document.getElementById("imp-colunas").textContent =
+                    `Colunas encontradas: e-mail = "${colEmail}"` +
+                    (colNome ? `, nome = "${colNome}"` : "") +
+                    (colRa ? `, RA = "${colRa}"` : "") +
+                    (colGrupo ? `, grupo = "${colGrupo}"` : ", grupo = (vai usar o campo Grupo)");
+
+                // Monta a lista, sem e-mails repetidos.
+                const vistos = new Set();
+                linhasPlanilha = dados.map(linha => {
+                    const email = String(linha[colEmail]).trim().toLowerCase();
+                    const item = {
+                        email: email,
+                        nome: colNome ? String(linha[colNome]).trim() : "",
+                        ra: colRa ? String(linha[colRa]).trim() : "",
+                        grupo: colGrupo ? String(linha[colGrupo]).trim() : "",
+                        ok: true,
+                        motivo: "Pronto para importar"
+                    };
+                    if (!emailValido(email)) {
+                        item.ok = false;
+                        item.motivo = "E-mail inválido";
+                    } else if (vistos.has(email)) {
+                        item.ok = false;
+                        item.motivo = "Repetido na planilha";
+                    }
+                    vistos.add(email);
+                    return item;
+                });
+
+                mostrarPrevia();
+            } catch (erro) {
+                mostrarErro(campo, "Não consegui ler esse arquivo. Use .xlsx ou .csv baixado do Google Planilhas.");
+            }
+        };
+        leitor.readAsArrayBuffer(arquivo);
+    });
+
+    function mostrarPrevia() {
+        const corpo = document.getElementById("imp-previa-corpo");
+        corpo.innerHTML = "";
+        const grupoPadrao = document.getElementById("imp-grupo").value.trim();
+
+        linhasPlanilha.forEach(item => {
+            const tr = document.createElement("tr");
+            [item.email, item.nome, item.ra, item.grupo || grupoPadrao || "—", item.motivo].forEach((texto, i) => {
+                const td = document.createElement("td");
+                td.textContent = texto;
+                if (i === 4) td.className = item.ok ? "imp-ok" : "imp-erro";
+                tr.appendChild(td);
+            });
+            corpo.appendChild(tr);
+        });
+
+        const validas = linhasPlanilha.filter(l => l.ok).length;
+        document.getElementById("imp-previa-titulo").textContent =
+            `Prévia: ${validas} de ${linhasPlanilha.length} linhas prontas para importar`;
+        document.getElementById("imp-previa").hidden = false;
+        document.getElementById("btn-importar").disabled = validas === 0;
+    }
+
+    document.getElementById("imp-grupo").addEventListener("input", () => {
+        if (linhasPlanilha.length > 0) mostrarPrevia();
+    });
+
+    document.getElementById("form-importar").addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        const semestre = document.getElementById("imp-semestre");
+        if (semestre.value.trim() !== "" && !/^[0-9]{4}\/[12]$/.test(semestre.value.trim())) {
+            mostrarErro(semestre, "Use o formato ano/semestre, como 2027/1.");
+            semestre.focus();
+            return;
+        }
+        mostrarErro(semestre, "");
+
+        const papel = document.getElementById("imp-papel").value;
+        const grupoPadrao = document.getElementById("imp-grupo").value.trim();
+        const status = document.getElementById("imp-status");
+        const botao = document.getElementById("btn-importar");
+
+        const registros = linhasPlanilha.filter(l => l.ok).map(l => ({
+            email: l.email,
+            nome: l.nome,
+            ra: l.ra || null,
+            grupo: l.grupo || grupoPadrao || null,
+            semestre: semestre.value.trim() || null,
+            papel: papel
+        }));
+
+        botao.disabled = true;
+        botao.textContent = "Importando...";
+
+        // 1) Guarda na lista de pré-cadastro (se o e-mail já existir, atualiza).
+        const { error } = await sb.from("pre_cadastros").upsert(registros, { onConflict: "email" });
+
+        // 2) Quem já tem conta recebe o papel e o grupo agora.
+        let atualizadas = 0;
+        if (!error) {
+            const resposta = await sb.rpc("aplicar_pre_cadastros");
+            atualizadas = resposta.data || 0;
+        }
+
+        // 3) Criar as contas que faltam, com a senha inicial (função admin-contas).
+        let criacao = null;
+        if (!error && document.getElementById("imp-criar-contas").checked) {
+            const resposta = await sb.functions.invoke("admin-contas", {
+                body: { acao: "criar", pessoas: registros.map(r => ({ email: r.email, nome: r.nome, ra: r.ra })) }
+            });
+            criacao = resposta.error ? { falhou: true } : resposta.data;
+        }
+
+        botao.disabled = false;
+        botao.textContent = "Importar";
+
+        if (error) {
+            status.textContent = "Não foi possível importar. Confira se o setup.sql novo foi rodado no Supabase.";
+            status.classList.add("is-error");
+            status.hidden = false;
+            return;
+        }
+
+        let texto = `✓ ${registros.length} ${registros.length === 1 ? "pessoa importada" : "pessoas importadas"}. ` +
+            `Contas que já existiam e foram atualizadas agora: ${atualizadas}.`;
+
+        if (criacao && criacao.falhou) {
+            texto += " Não consegui criar as contas novas: confira se a função admin-contas foi instalada no Supabase (README).";
+        } else if (criacao) {
+            texto += ` Contas novas criadas com a senha inicial: ${criacao.criadas}.`;
+            if (criacao.sem_ra.length) texto += ` Sem RA (não criadas): ${criacao.sem_ra.join(", ")}.`;
+            if (criacao.erros.length) texto += ` Com erro: ${criacao.erros.join(", ")}.`;
+        } else {
+            texto += " As outras entram com o papel certo quando criarem a conta com o mesmo e-mail.";
+        }
+
+        status.classList.toggle("is-error", !!(criacao && criacao.falhou));
+        status.textContent = texto;
+        status.hidden = false;
+        carregarUsuarios();
+    });
+});

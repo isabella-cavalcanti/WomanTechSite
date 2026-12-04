@@ -1,85 +1,129 @@
-# 💜 WomanTech — Impulsionando Mulheres na Tecnologia
+# WomanTech — Impulsionando Mulheres na Tecnologia
 
-Site do **WomanTech**, projeto de extensão da Faculdade de Computação e Informática (FCI) do Mackenzie, parceiro do Programa Meninas Digitais (SBC).
+Site do **WomanTech**, projeto de extensão da Faculdade de Computação e Informática (FCI) do Mackenzie, parceiro do
+Programa Meninas Digitais (SBC).
+
+Site publicado: https://isabella-cavalcanti.github.io/WomanTechSite/
+
+> A versão anterior (28/10/2026) está guardada na branch `backup-versao-28-10`.
 
 ## Páginas
 
 | Página | Arquivo | O que tem |
 | --- | --- | --- |
-| Início | `index.html` | Apresentação do projeto, números, o que fazemos, parceiros |
-| Sobre | `sobre.html` | História, missão, visão, público-alvo e trajetória |
-| Equipe | `equipe.html` | Coordenação, professoras, bolsistas/voluntárias e ex-integrantes |
-| Projetos & Eventos | `projetos.html` | Tudo o que já foi feito, por semestre e por tipo |
-| Materiais | `materiais.html` | E-books para baixar |
-| Contato | `contato.html` | Formulário "Leve o Woman Tech até você" (quem é, público e local, como ajudar) |
-| Entrar | `login.html` | Login único, criar conta (aluna) e recuperar senha |
+| Início | `index.html` | Apresentação do projeto, números, frentes de atuação e parceiros |
+| Sobre | `sobre.html` | História, missão, visão e público |
+| Equipe | `equipe.html` | Coordenação, professoras, bolsistas e ex-integrantes, com filtros |
+| Projetos & Eventos | `projetos.html` | O que já foi feito, por semestre e tipo |
+| Publicações | `publicacoes.html` | Notícias (entrega de certificados, eventos, avisos), lidas de `publicacoes/publicacoes.json` |
+| Materiais | `materiais.html` | E-books feitos pelas alunas |
+| Cursos | `cursos.html` | Catálogo de trilhas com busca e filtro por nível |
+| Carreira | `carreira.html` | Mural de vagas com filtros |
+| Contato | `contato.html` | Formulário "Leve o WomanTech até você" |
+| Verificar certificado | `certificado.html` | Qualquer pessoa confere um certificado pelo código |
+| Entrar | `entrar.html` | Login único, esqueci minha senha, troca de senha |
+| Cadastre-se | `cadastro.html` | Cadastro de **alunas** (menores de 18 com e-mail do responsável) |
 | Minha área | `area.html` | Mostra só o que o papel e as permissões da pessoa liberam |
-| Usuários | `usuarios.html` | (admin) Define papel, grupo e permissões de cada pessoa |
-| Publicar projetos | `admin.html` | (permissão) Publica em Projetos & Eventos |
+| Painel da coordenação | `admin.html` | Estatísticas, postar aula, montar prova, **Usuários** e **Importar integrantes** |
+| Prova final | `prova.html` | Prova com questões sorteadas, cronômetro e tela cheia |
 
-## Como atualizar (sem mexer no HTML)
-
-- **Adicionar alguém na equipe:** edite `js/dados-equipe.js` e copie um bloco `{ ... }`.
-  Quando a pessoa sair do projeto, troque `categoria` para `"ex-integrante"`.
-- **Adicionar um projeto ou evento:** use o painel em **Entrar** (`admin.html`) — não precisa mexer no código.
-  Os projetos antigos (até 2025/2) continuam em `js/dados-projetos.js`.
-- **Fotos:** salve em `assets/image/` e use o caminho no campo `foto`.
-
-O menu e o rodapé ficam em `partials/header.html` e `partials/footer.html` e valem para todas as páginas.
+Todas as páginas têm o botão de acessibilidade (modo escuro, contraste alto, tamanho do texto) e o VLibras.
 
 ## Logins, papéis e permissões
 
-Um login só para todo mundo. Cada pessoa tem **um papel**, e cada papel inclui tudo do anterior:
+**Um login só para todo mundo.** A pessoa entra com o e-mail e a senha, e o site mostra o que é dela. Cada papel
+inclui tudo do anterior, então integrantes e líderes fazem os cursos com a mesma conta (não precisa de outro e-mail):
 
 | | Aluna | Integrante | Team líder | Admin |
 |---|:-:|:-:|:-:|:-:|
-| Cursos e Carreira | ✅ | ✅ | ✅ | ✅ |
+| Cursos, Carreira e certificados | ✅ | ✅ | ✅ | ✅ |
 | Portal das integrantes | | ✅ | ✅ | ✅ |
 | Meu grupo (tarefas e entregas) | | | ✅ | ✅ |
-| Usuários e tudo o mais | | | | ✅ |
+| Painel, Usuários e Importar integrantes | | | | ✅ |
 
 Além do papel, a admin pode dar **permissões extras** a qualquer pessoa (sem torná-la admin):
 `Publicar projetos e eventos`, `Mentora de carreira`, `Aprovar vagas` e `Postar aulas`.
 
-**Toda conta nova começa como aluna.** Integrantes, team líderes e admins são definidas pela página **Usuários**.
+### Quem cria a conta
+
+- **Alunas dos cursos:** fazem o próprio cadastro pelo site (`cadastro.html`). Toda conta criada pelo site começa como aluna.
+- **Integrantes:** a admin importa a planilha do formulário de inscrição em **Painel › Importar integrantes**
+  (Excel ou CSV). O site acha sozinho as colunas de e-mail, nome, RA e grupo.
+  - Quem **já tem conta** (por exemplo, uma aluna de cursos) não é cadastrada de novo: só ganha o papel e o grupo.
+  - Com "Criar as contas agora" marcado, as contas novas já são criadas com **login = e-mail** e
+    **senha inicial = `Mack@` + 4 últimos números do RA** (ex.: RA 32412345 → `Mack@2345`).
+  - No primeiro login, a pessoa é obrigada a criar uma senha própria (quem sabe o RA de alguém não fica com acesso).
+- **Team líderes e admins:** promovidas na aba **Usuários** do painel. Ninguém é rebaixado por uma importação.
+
+### Esqueceu a senha
+
+- A própria pessoa: **Entrar › Esqueci minha senha** (recebe um link no e-mail).
+- A admin, na aba **Usuários**: **Enviar link de nova senha** ou **Voltar à senha inicial** (`Mack@` + RA; a pessoa
+  troca de novo no próximo login).
 
 ### Segurança
 
 Esconder botões é só a parte visual. Quem bloqueia de verdade é o **banco de dados** (regras em `supabase/setup.sql`):
-uma aluna não consegue se promover, dar permissões a si mesma, ver dados de outras pessoas nem publicar — nem
-mexendo no código pelo navegador. O site também nunca fica sem pelo menos uma admin.
+uma aluna não consegue se promover, dar permissões a si mesma, ver dados de outras pessoas nem importar ninguém —
+nem mexendo no código pelo navegador. O site também nunca fica sem pelo menos uma admin.
 
-### Configurar o Supabase (uma vez só)
+A chave secreta `service_role` **nunca** vai para o site. Ela só é usada dentro da função `admin-contas`, que roda no
+próprio Supabase e só obedece a admins.
+
+## Configurar o Supabase (uma vez só)
 
 1. Crie uma conta e um projeto gratuito no [Supabase](https://supabase.com).
-2. Em **SQL Editor → New query**, cole o conteúdo de `supabase/setup.sql` e clique em **Run**.
-3. Em **Authentication → Sign In / Providers → Email**, deixe **Enable email** e **Confirm email** ligados
-   (as alunas criam a própria conta e confirmam pelo e-mail).
-4. Em **Authentication → URL Configuration**:
-   - **Site URL:** `https://isabella-cavalcanti.github.io/WomanTechSite/login.html`
+2. Em **SQL Editor › New query**, cole o conteúdo de `supabase/setup.sql` e clique em **Run**
+   (pode rodar de novo depois de atualizar o arquivo, sem perder dados).
+3. Em **Authentication › Sign In / Providers › Email**, deixe **Enable email** e **Confirm email** ligados.
+4. Em **Authentication › URL Configuration**:
+   - **Site URL:** `https://isabella-cavalcanti.github.io/WomanTechSite/entrar.html`
    - **Redirect URLs:** adicione `https://isabella-cavalcanti.github.io/WomanTechSite/**`
-5. Em **Project Settings → API**, copie a **Project URL** e a **anon public key** para `js/config.js`
+5. Em **Project Settings › API**, copie a **Project URL** e a **anon public key** para `js/config.js`
    (nunca a `service_role`).
-6. Crie sua conta pelo site (**Entrar → Criar conta**) e confirme o e-mail.
+6. Crie sua conta pelo site (**Cadastre-se**) e confirme o e-mail.
 7. No SQL Editor, rode (com o seu e-mail): `update public.perfis set papel = 'admin' where email = 'seu@email.com';`
 
-Pronto: a partir daí, tudo é feito pela página **Usuários**.
+### Função admin-contas (criar contas com senha inicial e voltar à senha inicial)
+
+1. No Supabase, abra **Edge Functions › Deploy a new function › Via Editor**.
+2. Dê o nome **`admin-contas`** (exatamente assim).
+3. Apague o código de exemplo, cole o conteúdo de `supabase/functions/admin-contas/index.ts` e clique em **Deploy**.
+
+Pronto: não precisa configurar chave nenhuma, o Supabase já entrega a `service_role` para a função.
+Sem essa função, o resto do site funciona; só os botões "Criar as contas agora" e "Voltar à senha inicial" avisam
+que ela falta.
+
+### Para o projeto não pausar (plano grátis)
+
+O Supabase pausa projetos gratuitos depois de 7 dias sem uso (os dados ficam guardados e dá para reativar em até 90
+dias). Nas férias, lembre de entrar no site ou no painel do Supabase pelo menos uma vez por semana, ou configure uma
+tarefa agendada no GitHub Actions que faça uma consulta a cada poucos dias.
+
+## Publicações (sem banco de dados)
+
+A página **Publicações** lê o arquivo `publicacoes/publicacoes.json`. Esse arquivo é gerado pelo **Publicador**
+(`publicador-womantech.html`), que fica **só no computador da coordenação** e não vai para este repositório. Para
+publicar: gere o JSON e a foto no Publicador e envie os dois para a pasta `publicacoes/` (Add file › Upload files).
 
 ## Formulário de contato
 
-O formulário envia para **womantech.fci@gmail.com** pelo [FormSubmit](https://formsubmit.co), sem servidor.
-**Na primeira mensagem enviada**, o FormSubmit manda um e-mail de ativação para essa caixa: é só clicar em
-"Activate Form" uma vez. Depois disso, as mensagens chegam normalmente.
+Envia pelo [FormSubmit](https://formsubmit.co), sem servidor. **Hoje está em teste** e manda para
+`im10734949@gmail.com`; quando o e-mail do WomanTech estiver pronto, troque o endereço no `action` do formulário em
+`contato.html`. Na primeira mensagem, o FormSubmit manda um e-mail de ativação: é só clicar em "Activate Form".
 
-## Pendência: pasta `assets/`
+## Pendências
 
-As imagens, logos e PDFs ainda estão no site antigo (womantech-iota.vercel.app). Enquanto a pasta `assets/`
-não estiver neste repositório, o site busca esses arquivos de lá automaticamente (`ASSETS_FALLBACK` em `js/script.js`).
-Quando copiar a pasta `assets/` do projeto antigo para cá, tudo passa a carregar daqui.
+- E-books: as capas e os PDFs ainda são lidos do site antigo (womantech-iota.vercel.app). Ao copiar
+  `assets/image` e `assets/arqs` para cá, troque os links em `materiais.html`.
+- Estatísticas, aulas, provas e certificados do painel ainda usam dados de exemplo (as tabelas dos cursos são a próxima fase).
+- O logo novo (perfil de mulher com circuitos) ainda aguarda aprovação; para voltar ao antigo, troque as imagens
+  `assets/icones/logo-womantech*.png`.
 
 ## Rodar no computador
 
-O menu e o rodapé são carregados com `fetch`, então abra com um servidor local (não clicando direto no arquivo):
+O menu, o rodapé e as publicações são carregados com `fetch`, então abra com um servidor local (Live Server do VS Code
+ou o comando abaixo), não clicando direto no arquivo:
 
 ```bash
 python -m http.server 8000
@@ -88,4 +132,4 @@ python -m http.server 8000
 
 ## Tecnologias
 
-HTML · Tailwind CSS (CDN) · JavaScript · Font Awesome · GitHub Pages
+HTML · CSS · JavaScript · Supabase (login e banco) · SheetJS (leitura de planilhas) · FormSubmit · GitHub Pages

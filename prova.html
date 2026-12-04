@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <title>Prova final | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/prova.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/prova.js" defer></script>
+</head>
+
+<body class="exam-page">
+    <header class="exam-top">
+        <a class="exam-brand" href="cursos.html">
+            <img class="site-logo__img" src="assets/icones/logo-womantech-branco.png" alt="" width="40" height="40">
+            <span>WomanTech</span>
+        </a>
+        <p class="exam-title">Prova final · Criando sites — Iniciante</p>
+        <div class="exam-tools">
+            <span class="exam-timer" id="cronometro" role="timer" aria-label="Tempo restante">30:00</span>
+            <button class="button button--small exam-full" type="button" id="btn-tela-cheia">Tela cheia</button>
+        </div>
+    </header>
+
+    <main class="exam-main">
+        <!-- TELA INICIAL -->
+        <section class="wt-card exam-start" id="tela-inicio">
+            <h1>Antes de começar</h1>
+            <ul class="exam-rules">
+                <li>São <strong>15 questões</strong> sorteadas de um banco maior.</li>
+                <li>Você tem <strong>30 minutos</strong>. O cronômetro não para.</li>
+                <li>Nota mínima para passar: <strong>7,0</strong>. Tentativa <strong>1 de 2</strong>.</li>
+                <li>A prova fica em <strong>tela cheia</strong>. Se você sair da tela cheia ou trocar de aba, a saída
+                    é registrada. Na 3ª saída a prova é encerrada.</li>
+                <li>Copiar, colar e clique direito ficam desativados.</li>
+            </ul>
+            <button class="button button--primary" type="button" id="btn-comecar">Começar prova</button>
+        </section>
+
+        <!-- PROVA -->
+        <div class="exam-grid" id="tela-prova" hidden>
+            <p class="exam-warning" id="aviso-saidas" role="status" aria-live="polite">Copiar, colar e clique
+                direito estão desativados. Saídas da aba são registradas (0 de 3 permitidas).</p>
+
+            <section class="wt-card exam-question" aria-live="polite">
+                <p class="exam-count" id="contador-questao"></p>
+                <h1 id="enunciado"></h1>
+                <div class="exam-options" id="alternativas" role="radiogroup" aria-labelledby="enunciado"></div>
+                <div class="exam-nav">
+                    <button class="button button--outline" type="button" id="btn-anterior">‹ Anterior</button>
+                    <button class="button button--primary" type="button" id="btn-proxima">Próxima ›</button>
+                </div>
+            </section>
+
+            <aside class="wt-card exam-side">
+                <h2>Questões</h2>
+                <div class="exam-map" id="mapa-questoes"></div>
+                <ul class="exam-info">
+                    <li>Nota mínima: 7,0</li>
+                    <li>Tentativa 1 de 2</li>
+                    <li>Ordem das alternativas embaralhada</li>
+                    <li>Registro de saídas da aba</li>
+                </ul>
+                <button class="button button--primary exam-finish" type="button" id="btn-finalizar">Finalizar
+                    prova</button>
+            </aside>
+        </div>
+
+        <!-- RESULTADO -->
+        <section class="wt-card exam-start" id="tela-resultado" tabindex="-1" hidden>
+            <h1 id="resultado-titulo"></h1>
+            <p id="resultado-texto"></p>
+            <div class="button-group button-group--left">
+                <a class="button button--primary" href="certificado.html" id="link-certificado" hidden>Verificar
+                    meu certificado</a>
+                <a class="button button--outline" href="cursos.html">Voltar aos cursos</a>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

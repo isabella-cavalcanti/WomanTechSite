@@ -1,0 +1,386 @@
+/* =========================================================
+   ACESSIBILIDADE — botão flutuante, tamanho do texto,
+   modo escuro e contraste alto.
+   O JavaScript coloca no <html>:
+     data-tema="escuro"      → modo escuro
+     data-contraste="alto"   → contraste alto
+     data-fonte="0..3"       → tamanho do texto
+   ========================================================= */
+
+/* ---------- Tamanho do texto (tudo em rem acompanha) ---------- */
+html[data-fonte="1"] { font-size: 112.5% }
+html[data-fonte="2"] { font-size: 125% }
+html[data-fonte="3"] { font-size: 137.5% }
+
+/* ---------- Botão flutuante e painel ---------- */
+.a11y-widget {
+    position: fixed;
+    right: 12px;
+    top: calc(50% - 76px);
+    z-index: 60
+}
+
+.a11y-toggle {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 4px 14px rgba(40, 15, 35, .18);
+    font-size: 1.45rem;
+    line-height: 1
+}
+
+.a11y-panel {
+    position: absolute;
+    right: 56px;
+    top: 0;
+    display: grid;
+    gap: 8px;
+    width: 230px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--body-text);
+    background: var(--surface);
+    box-shadow: 0 10px 30px rgba(40, 15, 35, .2)
+}
+
+.a11y-panel__title {
+    margin: 0 0 2px;
+    color: var(--heading);
+    font-family: var(--font-heading);
+    font-weight: 800
+}
+
+.a11y-panel__label {
+    margin: 6px 0 0;
+    font-size: .8rem;
+    font-weight: 700
+}
+
+.a11y-panel__hint {
+    margin: 4px 0 0;
+    font-size: .75rem
+}
+
+.a11y-option,
+.a11y-reset,
+.a11y-font button {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--body-text);
+    background: var(--surface-soft);
+    text-align: left;
+    font-size: .86rem
+}
+
+.a11y-option[aria-pressed="true"] {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary)
+}
+
+.a11y-font {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.a11y-font button {
+    min-width: 48px;
+    text-align: center;
+    font-weight: 700
+}
+
+.a11y-reset {
+    text-align: center;
+    font-size: .8rem
+}
+
+@media (max-width: 600px) {
+    .a11y-widget {
+        top: auto;
+        bottom: 90px;
+        right: 10px
+    }
+
+    .a11y-panel {
+        top: auto;
+        bottom: 0
+    }
+}
+
+/* =========================================================
+   MODO ESCURO
+   ========================================================= */
+html[data-tema="escuro"] {
+    color-scheme: dark;
+    --light: #170a14;
+    --surface: #251421;
+    --surface-soft: #2f1b2b;
+    --border: #4a3045;
+    --heading: #f3d4ea;
+    --body-text: #d6c4d1;
+    --text: #e9dde6;
+    --muted: #bba8b7;
+    --error: #ff8a80;
+    --error-bg: #3a1518;
+    --success: #7ad3a5;
+    --success-bg: #12301f
+}
+
+html[data-tema="escuro"] body {
+    color: var(--text);
+    background: var(--light)
+}
+
+/* Superfícies brancas das páginas viram roxo bem escuro */
+html[data-tema="escuro"] :is(.site-header, .menu-toggle, .impact-grid, .front-card, .partner-pill,
+    .content-panel, .founder-panel, .purpose-card, .coordinator-card, .person-card, .person-card--new,
+    .person-card--former, .project-filters, .project-card, .semester-badge, .search-field,
+    .prototype-notice, .course-card, .empty-state, .career-filters, .control-input, .sort-label select,
+    .select-control select, .job-card, .save-job, .contact-panel, .contact-form, .contact-form input,
+    .contact-form textarea, .login-shell, .login-form, .login-form input, .login-form select,
+    .role-switch button, .level-list span, .area-chips span, .filter-chip, .login-form-panel,
+    .job-level, .role-label, .purpose-number, .avatar--add, .semester-filter.is-active) {
+    border-color: var(--border);
+    background: var(--surface);
+    box-shadow: none
+}
+
+html[data-tema="escuro"] :is(.section--soft, .login-form-panel) {
+    background: #1d0e19
+}
+
+html[data-tema="escuro"] .site-header {
+    background: #1d0e19
+}
+
+/* Textos dentro do conteúdo (menos nas faixas roxas do topo) */
+html[data-tema="escuro"] main :is(p, li, span, label, small, legend, dt, dd, td, th, h3, h4, strong, em):not(:is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro, .button) *) {
+    color: var(--body-text)
+}
+
+html[data-tema="escuro"] main :is(h2, h3, .impact-item strong):not(:is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro) *),
+html[data-tema="escuro"] .site-logo,
+html[data-tema="escuro"] .menu-toggle {
+    color: var(--heading)
+}
+
+html[data-tema="escuro"] .site-nav a {
+    color: #d9c7d5
+}
+
+html[data-tema="escuro"] .site-nav a:hover,
+html[data-tema="escuro"] .site-nav a[aria-current=page],
+html[data-tema="escuro"] .text-link,
+html[data-tema="escuro"] .course-card__bottom a,
+html[data-tema="escuro"] .login-forgot,
+html[data-tema="escuro"] .signup-line a {
+    color: #f0bfe2
+}
+
+html[data-tema="escuro"] .site-nav .nav-login {
+    border-color: #f0dbea;
+    color: #2a1225;
+    background: #f0dbea
+}
+
+/* Faixas roxas do topo ficam com gradiente mais fechado */
+html[data-tema="escuro"] :is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro) {
+    background: linear-gradient(112deg, #2a0f24 0%, #4a1c40 55%, #5e2c53 100%)
+}
+
+html[data-tema="escuro"] .home-hero__brand-circle {
+    background: #f3e6f0
+}
+
+/* Botões e selos */
+html[data-tema="escuro"] .button--primary,
+html[data-tema="escuro"] .filter-chip.is-active,
+html[data-tema="escuro"] .save-job.is-saved,
+html[data-tema="escuro"] .area-chips input:checked + span {
+    border-color: #b66aa3;
+    color: #fff !important;
+    background: #a4588f
+}
+
+html[data-tema="escuro"] .button--light {
+    color: #2a1225;
+    background: #f0dbea
+}
+
+html[data-tema="escuro"] .role-switch button.is-active {
+    border-color: #f0bfe2;
+    color: #f0bfe2;
+    background: #3a2035
+}
+
+html[data-tema="escuro"] .site-logo__img {
+    content: url("../assets/icones/logo-womantech-branco.png")
+}
+
+html[data-tema="escuro"] .site-footer {
+    background: #0f050c
+}
+
+/* =========================================================
+   CONTRASTE ALTO
+   Fundo branco, texto preto, roxo escuro #3D0F33 nos títulos,
+   faixas em #14000F, botões amarelos #FFD600 e contornos pretos.
+   ========================================================= */
+html[data-contraste="alto"] {
+    --primary: #3d0f33;
+    --secondary: #3d0f33;
+    --light: #fff;
+    --surface: #fff;
+    --surface-soft: #fff;
+    --border: #000;
+    --heading: #3d0f33;
+    --body-text: #000;
+    --text: #000;
+    --muted: #000;
+    --error: #a00000;
+    --error-bg: #fff3a0;
+    --success: #005a2b;
+    --success-bg: #fff
+}
+
+html[data-contraste="alto"] body {
+    color: #000;
+    background: #fff
+}
+
+html[data-contraste="alto"] main :is(p, li, span, label, small, legend, dt, dd, td, th, strong, em):not(:is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro, .button, .admin-sidebar, .exam-top) *) {
+    color: #000
+}
+
+html[data-contraste="alto"] main :is(h2, h3, h4):not(:is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro) *) {
+    color: #3d0f33
+}
+
+/* Cards, chips e campos com contorno preto grosso */
+html[data-contraste="alto"] :is(.impact-grid, .impact-item, .front-card, .partner-pill, .content-panel,
+    .founder-panel, .purpose-card, .coordinator-card, .person-card, .project-filters, .project-card,
+    .semester-badge, .search-field, .prototype-notice, .course-card, .empty-state, .career-filters,
+    .control-input, .sort-label select, .select-control select, .job-card, .save-job, .contact-panel,
+    .contact-form, .contact-form input, .contact-form textarea, .login-shell, .login-form,
+    .login-form input, .login-form select, .role-switch button, .level-list span, .area-chips span,
+    .filter-chip, .job-level, .role-label, .menu-toggle, .wt-card, .wt-input) {
+    border: 2px solid #000 !important;
+    background: #fff;
+    box-shadow: none
+}
+
+/* Faixas do topo: bloco sólido escuro com texto branco */
+html[data-contraste="alto"] :is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro) {
+    background: #14000f
+}
+
+html[data-contraste="alto"] :is(.home-hero, .page-banner, .career-banner, .courses-banner, .login-intro) :is(p, li, span, h1) {
+    color: #fff
+}
+
+html[data-contraste="alto"] .site-header {
+    border-bottom: 2px solid #000
+}
+
+html[data-contraste="alto"] .site-nav a {
+    color: #000
+}
+
+html[data-contraste="alto"] .site-nav a[aria-current=page] {
+    color: #3d0f33
+}
+
+/* Botões principais em amarelo com texto preto */
+html[data-contraste="alto"] :is(.button--primary, .button--light, .site-nav .nav-login, .filter-chip.is-active,
+    .save-job.is-saved, .a11y-option[aria-pressed="true"]),
+html[data-contraste="alto"] .area-chips input:checked + span {
+    border: 2px solid #000 !important;
+    color: #000 !important;
+    background: #ffd600 !important
+}
+
+html[data-contraste="alto"] :is(.button--hero-outline, .button--hero-ghost) {
+    border: 2px solid #fff
+}
+
+/* Avisos e selos em amarelo claro */
+html[data-contraste="alto"] :is(.prototype-notice, .affirmative-badge, .minor-notice, .exam-warning, .badge-demo) {
+    color: #000;
+    background: #fff3a0 !important
+}
+
+/* Links sempre sublinhados */
+html[data-contraste="alto"] main a:not(.button) {
+    color: #3d0f33;
+    text-decoration: underline;
+    text-underline-offset: 3px
+}
+
+html[data-contraste="alto"] :is(.front-icon, .job-icon, .course-icon, .contact-symbol, .avatar, .founder-mark) {
+    background: #3d0f33
+}
+
+html[data-contraste="alto"] .site-footer {
+    background: #000
+}
+
+html[data-contraste="alto"] a:focus-visible,
+html[data-contraste="alto"] button:focus-visible,
+html[data-contraste="alto"] input:focus-visible,
+html[data-contraste="alto"] select:focus-visible,
+html[data-contraste="alto"] textarea:focus-visible {
+    outline: 4px solid #ffd600;
+    box-shadow: 0 0 0 7px #000
+}
+
+html[data-contraste="alto"] .a11y-toggle {
+    border: 2px solid #000;
+    color: #000;
+    background: #ffd600
+}
+
+/* ---------- Ajustes finos ---------- */
+html[data-tema="escuro"] .site-nav a.nav-login,
+html[data-tema="escuro"] .site-nav a.nav-login[aria-current=page] {
+    color: #2a1225;
+    text-decoration: none
+}
+
+html[data-tema="escuro"] .admin-link a {
+    color: #f0bfe2
+}
+
+html[data-tema="escuro"] .badge-demo,
+html[data-tema="escuro"] .badge-demo * {
+    color: #f5e3a0 !important;
+    background: #33290a
+}
+
+html[data-tema="escuro"] :is(.filter-chip, .select-control select, .sort-label select, .semester-filter) {
+    color: #d9c7d5
+}
+
+html[data-tema="escuro"] .professor-list li,
+html[data-tema="escuro"] .course-card__bottom,
+html[data-tema="escuro"] .impact-item {
+    border-color: var(--border)
+}
+
+html[data-tema="escuro"] .coordinator-divider {
+    background: var(--border)
+}
+
+html[data-contraste="alto"] .avatar--add {
+    border: 2px solid #000;
+    color: #000;
+    background: #fff
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <title>Verificar certificado | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/certificado.js" defer></script>
+</head>
+
+<body>
+    <div id="header"></div>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb">Início / Verificar certificado</p>
+                <h1>Verificar certificado</h1>
+                <p>Digite o código impresso no certificado para confirmar se ele é autêntico. Não precisa de login.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container cert-layout">
+                <form class="wt-card cert-form" id="cert-form" novalidate>
+                    <label for="cert-codigo">Código de verificação</label>
+                    <div class="cert-row">
+                        <input class="wt-input" id="cert-codigo" type="text" placeholder="WT-2026-XXX-XXXX"
+                            autocomplete="off" aria-describedby="cert-codigo-dica cert-codigo-erro">
+                        <button class="button button--primary" type="submit">Verificar</button>
+                    </div>
+                    <p class="field-hint" id="cert-codigo-dica">Exemplo de formato: WT-2026-CS1-A4F7</p>
+                    <p class="field-error" id="cert-codigo-erro" hidden></p>
+
+                    <!-- Resultado: código válido -->
+                    <div class="cert-result cert-result--ok" id="cert-valido" tabindex="-1" hidden>
+                        <p class="cert-result__title">✓ Certificado válido</p>
+                        <dl class="cert-data">
+                            <div><dt>Nome</dt><dd id="cert-nome"></dd></div>
+                            <div><dt>Trilha</dt><dd id="cert-trilha"></dd></div>
+                            <div><dt>Carga horária</dt><dd id="cert-horas"></dd></div>
+                            <div><dt>Emitido em</dt><dd id="cert-data"></dd></div>
+                        </dl>
+                    </div>
+
+                    <!-- Resultado: código não encontrado -->
+                    <div class="cert-result cert-result--erro" id="cert-invalido" tabindex="-1" hidden>
+                        <p class="cert-result__title">✕ Código não encontrado</p>
+                        <p>Confira os dígitos impressos no certificado (sem espaços). Se o problema continuar,
+                            escreva para <strong>womantech.fci@gmail.com</strong>.</p>
+                    </div>
+                </form>
+
+                <aside class="wt-card cert-info">
+                    <h2>O que tem no certificado</h2>
+                    <ul>
+                        <li>Nome da participante</li>
+                        <li>Nome do curso e nível</li>
+                        <li>Data de conclusão</li>
+                        <li>Horas investidas</li>
+                        <li>Código de verificação</li>
+                        <li>Logo do WomanTech</li>
+                    </ul>
+                    <p class="badge-demo">Protótipo: teste com <code>WT-2026-CS1-A4F7</code> (válido) ou qualquer
+                        outro código (inválido).</p>
+                </aside>
+            </div>
+        </section>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/entrar.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/entrar.js" defer></script>
+</head>
+
+<body class="login-page">
+    <div id="header"></div>
+    <main class="login-main">
+        <div class="login-shell">
+            <section class="login-intro"><a class="login-brand" href="index.html"><img
+                        class="site-logo__img" src="assets/icones/logo-womantech-branco.png" alt="" width="44" height="44"><span>WomanTech</span></a>
+                <h1>Um só lugar para aprender, organizar e crescer.</h1>
+                <p>Alunas acessam cursos e vagas. Integrantes acessam avisos, tarefas e horas. Coordenação acompanha
+                    tudo.</p>
+                <ul>
+                    <li>♧ Plataforma de cursos e certificados</li>
+                    <li>▣ Portal de carreira</li>
+                    <li>▦ Portal das integrantes</li>
+                </ul>
+            </section>
+            <section class="login-form-panel">
+                <!-- ENTRAR -->
+                <form id="form-entrar" class="login-form" novalidate>
+                    <p class="section-kicker">Área de acesso</p>
+                    <h2>Entrar</h2>
+                    <p>Um login só para alunas, integrantes, líderes e coordenação. O site mostra o que é seu.</p>
+
+                    <div class="error-summary" id="entrar-erros" tabindex="-1" hidden>
+                        <h3>Verifique os dados abaixo:</h3>
+                        <ul></ul>
+                    </div>
+
+                    <label for="login-email">E-mail</label>
+                    <input id="login-email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com"
+                        aria-describedby="login-email-erro">
+                    <p class="field-error" id="login-email-erro" hidden></p>
+
+                    <label for="login-password">Senha</label>
+                    <input id="login-password" type="password" autocomplete="current-password" placeholder="Sua senha"
+                        aria-describedby="login-password-erro">
+                    <p class="field-error" id="login-password-erro" hidden></p>
+
+                    <button class="button button--primary login-submit" type="submit" id="btn-entrar">Entrar</button>
+                    <button class="login-forgot link-button" type="button" id="btn-esqueci">Esqueci minha senha</button>
+                    <p class="signup-line">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+                    <p class="minor-notice">Menores de 18 anos precisam de autorização de um responsável.</p>
+                    <div class="form-status" id="entrar-status" role="status" aria-live="polite" hidden></div>
+                    <p class="admin-link">Coordenação? Entre com o seu e-mail aqui mesmo e abra o <a href="admin.html">painel</a>.</p>
+                </form>
+
+                <!-- NOVA SENHA (aparece quando a pessoa abre o link do e-mail de recuperação) -->
+                <form id="form-nova-senha" class="login-form" novalidate hidden>
+                    <p class="section-kicker" id="nova-kicker">Recuperar acesso</p>
+                    <h2>Criar nova senha</h2>
+                    <p id="nova-explica">Escolha uma senha que só você saiba.</p>
+                    <label for="nova-senha">Nova senha</label>
+                    <input id="nova-senha" type="password" autocomplete="new-password"
+                        aria-describedby="nova-senha-dica nova-senha-erro">
+                    <p class="field-hint" id="nova-senha-dica">Mínimo de 8 caracteres, com pelo menos um número.</p>
+                    <p class="field-error" id="nova-senha-erro" hidden></p>
+                    <label for="nova-senha2">Repita a nova senha</label>
+                    <input id="nova-senha2" type="password" autocomplete="new-password" aria-describedby="nova-senha2-erro">
+                    <p class="field-error" id="nova-senha2-erro" hidden></p>
+                    <button class="button button--primary login-submit" type="submit">Salvar nova senha</button>
+                    <div class="form-status" id="nova-status" role="status" aria-live="polite" hidden></div>
+                </form>
+            </section>
+        </div>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>

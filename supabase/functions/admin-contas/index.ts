@@ -1,0 +1,124 @@
+// =============================================================
+// WomanTech — função "admin-contas" (roda DENTRO do Supabase)
+//
+// Por que existe: criar uma conta com senha definida e voltar a senha
+// de alguém para a inicial precisam da chave secreta "service_role".
+// Essa chave NUNCA pode ficar no site. Aqui ela fica guardada no
+// próprio Supabase, e a função só obedece a quem é admin.
+//
+// Ações:
+//   { acao: "criar",   pessoas: [{ email, nome, ra }] }
+//       Cria as contas que ainda não existem, com a senha inicial.
+//       Quem já tem conta é pulada (não cadastra de novo).
+//   { acao: "resetar", user_id }
+//       Volta a senha da pessoa para a inicial.
+//
+// Senha inicial: "Mack@" + os 4 últimos números do RA (ex.: Mack@1234).
+// Nos dois casos a pessoa precisa trocar a senha no próximo login.
+//
+// Como instalar: veja o README (seção "Função admin-contas").
+// =============================================================
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
+const CORS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function resposta(corpo: unknown, status = 200) {
+    return new Response(JSON.stringify(corpo), {
+        status,
+        headers: { ...CORS, "Content-Type": "application/json" },
+    });
+}
+
+// "RA 32412345" -> "Mack@2345"
+function senhaInicial(ra: string | null): string | null {
+    const numeros = String(ra || "").replace(/\D/g, "");
+    if (numeros.length < 4) return null;
+    return "Mack@" + numeros.slice(-4);
+}
+
+Deno.serve(async (req) => {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const servico = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // 1) Quem está chamando? Precisa ser admin.
+    const quemChamou = createClient(url, anon, {
+        global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    });
+    const { data: { user } } = await quemChamou.auth.getUser();
+    if (!user) return resposta({ erro: "Faça login de novo." }, 401);
+
+    const admin = createClient(url, servico);
+    const { data: perfil } = await admin.from("perfis").select("papel").eq("user_id", user.id).maybeSingle();
+    if (!perfil || perfil.papel !== "admin") return resposta({ erro: "Só admins podem fazer isso." }, 403);
+
+    const corpo = await req.json().catch(() => ({}));
+
+    // 2) Criar contas
+    if (corpo.acao === "criar") {
+        const pessoas = Array.isArray(corpo.pessoas) ? corpo.pessoas.slice(0, 300) : [];
+        const resultado = { criadas: 0, ja_tinham: 0, sem_ra: [] as string[], erros: [] as string[] };
+
+        // E-mails que já têm conta
+        const { data: existentes } = await admin.from("perfis").select("email");
+        const jaExiste = new Set((existentes || []).map((p) => String(p.email).toLowerCase()));
+
+        for (const p of pessoas) {
+            const email = String(p.email || "").trim().toLowerCase();
+            if (!email) continue;
+
+            if (jaExiste.has(email)) {
+                resultado.ja_tinham++;
+                continue;
+            }
+
+            const senha = senhaInicial(p.ra);
+            if (!senha) {
+                resultado.sem_ra.push(email);
+                continue;
+            }
+
+            // A conta já nasce confirmada. O banco cria o perfil e aplica o
+            // papel/grupo do pré-cadastro (função criar_perfil do setup.sql).
+            const { data, error } = await admin.auth.admin.createUser({
+                email,
+                password: senha,
+                email_confirm: true,
+                user_metadata: { nome: p.nome || "" },
+            });
+
+            if (error || !data.user) {
+                resultado.erros.push(email);
+                continue;
+            }
+
+            await admin.from("perfis").update({ trocar_senha: true }).eq("user_id", data.user.id);
+            resultado.criadas++;
+        }
+
+        return resposta(resultado);
+    }
+
+    // 3) Voltar a senha para a inicial
+    if (corpo.acao === "resetar") {
+        const { data: alvo } = await admin.from("perfis").select("user_id, ra").eq("user_id", corpo.user_id).maybeSingle();
+        if (!alvo) return resposta({ erro: "Pessoa não encontrada." }, 404);
+
+        const senha = senhaInicial(alvo.ra);
+        if (!senha) return resposta({ erro: "Essa pessoa não tem RA cadastrado. Use \"Enviar link de nova senha\"." }, 400);
+
+        const { error } = await admin.auth.admin.updateUserById(alvo.user_id, { password: senha });
+        if (error) return resposta({ erro: "Não foi possível redefinir a senha." }, 500);
+
+        await admin.from("perfis").update({ trocar_senha: true }).eq("user_id", alvo.user_id);
+        return resposta({ ok: true });
+    }
+
+    return resposta({ erro: "Ação desconhecida." }, 400);
+});

@@ -1,112 +1,313 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Publicar projetos - Woman Tech</title>
-    <meta name="robots" content="noindex">
-
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
-
-    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <title>Painel da coordenação | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/acessibilidade.js"></script>
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="js/script.js"></script>
-    <script src="js/auth.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js" defer></script>
     <script src="js/admin.js" defer></script>
+    <script src="js/admin-usuarios.js" defer></script>
 </head>
 
-<body data-page="admin">
-    <div id="header"></div>
+<body class="admin-page">
+    <div class="admin-layout">
+        <!-- MENU LATERAL -->
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="index.html">
+                <img class="site-logo__img" src="assets/icones/logo-womantech-branco.png" alt="" width="44" height="44">
+                <span><strong>WomanTech</strong><small>Admin · Plataforma de cursos</small></span>
+            </a>
 
-    <main class="pt-32 pb-16 min-h-screen">
-        <div class="container mx-auto px-4">
+            <nav class="admin-nav" aria-label="Menu do painel">
+                <button type="button" data-view="estatisticas" class="is-active" aria-current="page">▥ Estatísticas</button>
+                <button type="button" data-view="postar">▶ Postar aula</button>
+                <button type="button" data-view="prova">☰ Montar prova</button>
+                <button type="button" data-view="usuarios" data-so-admin>♙ Usuários</button>
+                <button type="button" data-view="importar" data-so-admin>⇪ Importar integrantes</button>
+            </nav>
 
-            <!-- Painel -->
-            <section id="tela-painel" class="hidden">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-                    <div>
-                        <h1 class="text-3xl font-bold text-[#682857]">Projetos &amp; Eventos</h1>
-                        <p class="text-gray-600">Olá, <b id="admin-nome"></b>. O que você publicar aqui aparece na hora no site.</p>
-                    </div>
-                    <div class="flex gap-3">
-                        <a href="area.html" class="text-[#682857] font-bold px-3 py-2 hover:underline"><i class="fas fa-arrow-left mr-2"></i>Minha área</a>
-                        <a href="projetos.html" target="_blank" class="border-2 border-[#682857] text-[#682857] font-bold px-5 py-2 rounded-full hover:bg-[#F5f5f5]"><i class="fas fa-external-link-alt mr-2"></i>Ver no site</a>
-                        <button id="btn-sair" class="bg-[#682857] text-white font-bold px-5 py-2 rounded-full hover:bg-[#8d5e81]"><i class="fas fa-sign-out-alt mr-2"></i>Sair</button>
-                    </div>
+            <div class="admin-sidebar__bottom">
+                <a href="area.html">← Minha área</a>
+                <a href="index.html">← Ver site público</a>
+                <div class="admin-user">
+                    <span class="admin-user__avatar" aria-hidden="true" id="admin-iniciais">WT</span>
+                    <span><strong id="admin-nome">Coordenação</strong><small id="admin-papel">Admin</small></span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <p class="badge-demo admin-demo" id="admin-demo">Estatísticas, aulas e provas ainda usam dados de exemplo (as tabelas dos cursos são a próxima fase). Usuários e Importar integrantes já gravam no banco.</p>
+
+            <!-- ================= ESTATÍSTICAS ================= -->
+            <section class="admin-view" id="view-estatisticas">
+                <h1>Estatísticas dos cursos</h1>
+                <p class="admin-sub">Quantas alunas se inscreveram e quantas concluíram cada trilha.</p>
+
+                <div class="stat-grid">
+                    <article class="wt-card stat-card">
+                        <span class="stat-icon" aria-hidden="true">▥</span>
+                        <div><strong id="total-inscritas">0</strong><span>alunas inscritas nos cursos</span></div>
+                    </article>
+                    <article class="wt-card stat-card">
+                        <span class="stat-icon" aria-hidden="true">✓</span>
+                        <div><strong id="total-concluiram">0</strong><span>alunas concluíram os cursos</span></div>
+                    </article>
+                    <article class="wt-card stat-card">
+                        <span class="stat-icon" aria-hidden="true">%</span>
+                        <div><strong id="taxa-geral">0%</strong><span>taxa de conclusão</span></div>
+                    </article>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-8 items-start">
-                    <!-- Formulário -->
-                    <div class="bg-white rounded-2xl shadow-lg p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 id="form-titulo" class="text-2xl font-bold text-[#682857]">Nova publicação</h2>
-                            <button type="button" id="btn-cancelar" class="hidden text-sm font-bold text-gray-500 hover:text-[#682857]"><i class="fas fa-times mr-1"></i>Cancelar edição</button>
-                        </div>
-                        <form id="form-projeto" class="space-y-4" novalidate>
-                            <div><label for="p-titulo" class="block text-sm font-bold text-gray-700 mb-1">Título *</label>
-                                <input id="p-titulo" name="titulo" required minlength="3" maxlength="150" class="form-field" placeholder="Ex.: Oficina de lógica no CEPAC"></div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div><label for="p-semestre" class="block text-sm font-bold text-gray-700 mb-1">Semestre *</label>
-                                    <select id="p-semestre" name="semestre" required class="form-field"></select></div>
-                                <div><label for="p-tipo" class="block text-sm font-bold text-gray-700 mb-1">Tipo *</label>
-                                    <select id="p-tipo" name="tipo" required class="form-field">
-                                        <option>Oficina</option><option>Evento</option><option>Palestra</option><option>Curso</option><option>Visita</option><option>Parceria</option><option>Material</option>
-                                    </select></div>
-                            </div>
-                            <div><label for="p-descricao" class="block text-sm font-bold text-gray-700 mb-1">Descrição * <span id="contador" class="font-normal text-gray-400">0/2000</span></label>
-                                <textarea id="p-descricao" name="descricao" required maxlength="2000" rows="6" class="form-field" placeholder="O que aconteceu, quem participou, quando e onde."></textarea></div>
-                            <div><label for="p-tags" class="block text-sm font-bold text-gray-700 mb-1">Tags <span class="font-normal text-gray-400">(separe por vírgula)</span></label>
-                                <input id="p-tags" name="tags" class="form-field" placeholder="Ex.: Programação, Jovens, CEPAC"></div>
-                            <div><label for="p-link" class="block text-sm font-bold text-gray-700 mb-1">Link "Saiba mais"</label>
-                                <input id="p-link" name="link" type="url" class="form-field" placeholder="https://..."></div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="p-foto" class="block text-sm font-bold text-gray-700 mb-1">Foto de capa</label>
-                                    <input id="p-foto" type="file" accept="image/*" class="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#Ded9e2] file:text-[#682857] file:font-bold hover:file:bg-[#D3d3d3]">
-                                    <button type="button" id="btn-remover-foto" class="hidden mt-2 text-sm text-red-700 font-bold hover:underline"><i class="fas fa-trash mr-1"></i>Remover foto</button>
-                                </div>
-                                <div><label for="p-icone" class="block text-sm font-bold text-gray-700 mb-1">Ícone <span class="font-normal text-gray-400">(se não tiver foto)</span></label>
-                                    <select id="p-icone" name="icone" class="form-field">
-                                        <option value="fa-laptop-code">Computador</option><option value="fa-chalkboard-teacher">Aula</option><option value="fa-microphone">Palestra</option>
-                                        <option value="fa-users">Grupo</option><option value="fa-handshake">Parceria</option><option value="fa-graduation-cap">Formatura</option>
-                                        <option value="fa-robot">IA</option><option value="fa-shield-alt">Segurança</option><option value="fa-star">Destaque</option>
-                                    </select></div>
-                            </div>
-
-                            <label class="flex items-center gap-3 pt-2"><input id="p-publicado" type="checkbox" checked class="w-5 h-5 accent-[#682857]">
-                                <span class="text-gray-700">Publicar no site (desmarque para salvar como rascunho)</span></label>
-
-                            <div class="flex flex-wrap gap-3 pt-2">
-                                <button type="submit" id="btn-salvar" class="bg-[#682857] text-white font-bold px-8 py-3 rounded-lg hover:bg-[#8d5e81] transition"><i class="fas fa-check mr-2"></i>Publicar</button>
-                            </div>
-                            <p id="projeto-status" role="status" hidden></p>
-                        </form>
+                <div class="wt-card">
+                    <div class="admin-card-head">
+                        <h2>Inscritas e concluintes por trilha</h2>
+                        <span class="badge-demo">Dados de exemplo · 2026/2</span>
                     </div>
-
-                    <!-- Prévia -->
-                    <div class="xl:sticky xl:top-28">
-                        <p class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Prévia do card</p>
-                        <div id="previa"></div>
+                    <div class="table-wrap">
+                        <table class="stats-table">
+                            <thead>
+                                <tr><th>Trilha</th><th>Inscritas</th><th>Concluíram</th><th>Taxa de conclusão</th></tr>
+                            </thead>
+                            <tbody id="stats-body"></tbody>
+                        </table>
                     </div>
-                </div>
-
-                <!-- Lista -->
-                <div class="bg-white rounded-2xl shadow-lg p-8 mt-10">
-                    <h2 class="text-2xl font-bold text-[#682857] mb-1">Publicações</h2>
-                    <p class="text-sm text-gray-500 mb-6">Os projetos antigos (até 2025/2) ficam em <code>js/dados-projetos.js</code> e não aparecem nesta lista.</p>
-                    <div id="lista-projetos" class="divide-y divide-gray-100"></div>
                 </div>
             </section>
-        </div>
-    </main>
 
-    <div id="footer"></div>
+            <!-- ================= POSTAR AULA ================= -->
+            <section class="admin-view" id="view-postar" hidden>
+                <h1>Postar aula</h1>
+                <p class="admin-sub">Adicione vídeo, descrição e materiais a uma trilha.</p>
+
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-aula" novalidate>
+                        <div class="form-row">
+                            <div>
+                                <label for="aula-trilha">Trilha</label>
+                                <select class="wt-input" id="aula-trilha"></select>
+                            </div>
+                            <div>
+                                <label for="aula-nivel">Nível</label>
+                                <select class="wt-input" id="aula-nivel">
+                                    <option>Iniciante</option>
+                                    <option>Intermediário</option>
+                                    <option>Avançado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label for="aula-titulo">Título da aula</label>
+                        <input class="wt-input" id="aula-titulo" type="text" placeholder="Ex.: Layout responsivo"
+                            aria-describedby="aula-titulo-erro">
+                        <p class="field-error" id="aula-titulo-erro" hidden></p>
+
+                        <label for="aula-video">Link do vídeo (YouTube, não listado)</label>
+                        <input class="wt-input" id="aula-video" type="url" placeholder="https://youtu.be/..."
+                            aria-describedby="aula-video-erro">
+                        <p class="field-error" id="aula-video-erro" hidden></p>
+
+                        <label for="aula-descricao">Descrição</label>
+                        <textarea class="wt-input" id="aula-descricao" rows="3"
+                            placeholder="Resumo do que a aluna vai aprender..."></textarea>
+
+                        <label for="aula-material">Material de apoio (PDF, slides ou arquivos)</label>
+                        <input class="wt-input upload-box" id="aula-material" type="file" multiple>
+
+                        <div class="form-actions">
+                            <button class="button button--outline" type="button" id="aula-rascunho">Salvar rascunho</button>
+                            <button class="button button--primary" type="submit">Publicar aula</button>
+                        </div>
+                        <p class="form-feedback" id="aula-feedback" role="status" aria-live="polite"></p>
+                    </form>
+
+                    <aside class="wt-card">
+                        <h2 class="admin-card-title">Aulas da trilha</h2>
+                        <p class="admin-small" id="aulas-resumo"></p>
+                        <ol class="lesson-list" id="lista-aulas"></ol>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ================= MONTAR PROVA ================= -->
+            <section class="admin-view" id="view-prova" hidden>
+                <h1>Montar prova</h1>
+                <p class="admin-sub">Defina as regras da prova final e cadastre questões no banco.</p>
+
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-regras" novalidate>
+                        <h2 class="admin-card-title">Regras da prova</h2>
+                        <label for="prova-trilha">Trilha</label>
+                        <select class="wt-input" id="prova-trilha"></select>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="prova-questoes">Nº de questões</label>
+                                <input class="wt-input" id="prova-questoes" type="number" min="1" value="15">
+                            </div>
+                            <div>
+                                <label for="prova-tempo">Tempo (minutos)</label>
+                                <input class="wt-input" id="prova-tempo" type="number" min="5" value="30">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="prova-tentativas">Tentativas</label>
+                                <input class="wt-input" id="prova-tentativas" type="number" min="1" value="2">
+                            </div>
+                            <div>
+                                <label for="prova-nota">Nota mínima (0 a 10)</label>
+                                <input class="wt-input" id="prova-nota" type="number" min="0" max="10" step="0.5" value="7">
+                            </div>
+                        </div>
+                        <label class="check-inline"><input type="checkbox" id="prova-embaralhar" checked>
+                            Sortear questões e embaralhar alternativas</label>
+                        <label class="check-inline"><input type="checkbox" id="prova-telacheia" checked>
+                            Exigir tela cheia e registrar saídas da aba</label>
+
+                        <div class="form-actions">
+                            <a class="button button--outline" href="prova.html">Ver como aluna</a>
+                            <button class="button button--primary" type="submit">Salvar regras</button>
+                        </div>
+                        <p class="form-feedback" id="regras-feedback" role="status" aria-live="polite"></p>
+                    </form>
+
+                    <div class="wt-card">
+                        <h2 class="admin-card-title">Banco de questões</h2>
+                        <p class="admin-small" id="banco-resumo"></p>
+                        <ol class="question-bank" id="banco-questoes"></ol>
+
+                        <form class="admin-form new-question" id="form-questao" novalidate>
+                            <h3>Nova questão</h3>
+                            <label for="q-enunciado">Enunciado</label>
+                            <input class="wt-input" id="q-enunciado" type="text" aria-describedby="q-enunciado-erro">
+                            <p class="field-error" id="q-enunciado-erro" hidden></p>
+                            <fieldset class="alt-fieldset">
+                                <legend>Alternativas (marque a correta)</legend>
+                                <div class="alt-line"><input type="radio" name="q-correta" value="0" checked aria-label="A é a correta"><input class="wt-input" type="text" placeholder="Alternativa A" data-alt></div>
+                                <div class="alt-line"><input type="radio" name="q-correta" value="1" aria-label="B é a correta"><input class="wt-input" type="text" placeholder="Alternativa B" data-alt></div>
+                                <div class="alt-line"><input type="radio" name="q-correta" value="2" aria-label="C é a correta"><input class="wt-input" type="text" placeholder="Alternativa C" data-alt></div>
+                                <div class="alt-line"><input type="radio" name="q-correta" value="3" aria-label="D é a correta"><input class="wt-input" type="text" placeholder="Alternativa D" data-alt></div>
+                            </fieldset>
+                            <p class="field-error" id="q-alt-erro" hidden></p>
+                            <button class="button button--primary" type="submit">+ Adicionar ao banco</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= USUÁRIOS ================= -->
+            <section class="admin-view" id="view-usuarios" hidden>
+                <h1>Usuários</h1>
+                <p class="admin-sub">Defina o papel, o grupo e as permissões de cada pessoa. Toda conta nova começa como aluna.</p>
+
+                <div class="wt-card">
+                    <div class="admin-filtros">
+                        <label for="busca-usuarios" class="visually-hidden">Buscar por nome ou e-mail</label>
+                        <input class="wt-input" id="busca-usuarios" type="search" placeholder="Buscar por nome ou e-mail">
+                        <label for="filtro-papel" class="visually-hidden">Filtrar por papel</label>
+                        <select class="wt-input" id="filtro-papel">
+                            <option value="">Todos os papéis</option>
+                            <option value="aluna">Alunas</option>
+                            <option value="integrante">Integrantes</option>
+                            <option value="lider">Team líderes</option>
+                            <option value="admin">Admins</option>
+                        </select>
+                    </div>
+                    <p class="admin-small" id="usuarios-contagem" aria-live="polite"></p>
+                    <div class="user-list" id="lista-usuarios"></div>
+                </div>
+            </section>
+
+            <!-- ================= IMPORTAR INTEGRANTES ================= -->
+            <section class="admin-view" id="view-importar" hidden>
+                <h1>Importar integrantes</h1>
+                <p class="admin-sub">Suba a planilha do formulário de inscrição. Quem já tem conta muda de papel na hora; quem
+                    ainda não tem entra com o papel certo quando criar a conta com o mesmo e-mail.</p>
+
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-importar" novalidate>
+                        <label for="arquivo-planilha">Planilha (Excel .xlsx ou .csv)</label>
+                        <input class="wt-input upload-box" id="arquivo-planilha" type="file"
+                            accept=".xlsx,.xls,.csv" aria-describedby="arquivo-planilha-erro">
+                        <p class="field-error" id="arquivo-planilha-erro" hidden></p>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="imp-semestre">Semestre</label>
+                                <input class="wt-input" id="imp-semestre" type="text" placeholder="2027/1"
+                                    aria-describedby="imp-semestre-erro">
+                                <p class="field-error" id="imp-semestre-erro" hidden></p>
+                            </div>
+                            <div>
+                                <label for="imp-papel">Entram como</label>
+                                <select class="wt-input" id="imp-papel">
+                                    <option value="integrante">Integrante</option>
+                                    <option value="aluna">Aluna</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label for="imp-grupo">Grupo (se a planilha não tiver a coluna de grupo)</label>
+                        <input class="wt-input" id="imp-grupo" type="text" placeholder="Ex.: Site e app WomanTech">
+
+                        <label class="check-inline"><input type="checkbox" id="imp-criar-contas" checked>
+                            Criar as contas agora (senha inicial: Mack@ + 4 últimos números do RA)</label>
+                        <p class="admin-small">Quem já tem conta não é cadastrada de novo. No primeiro login, todas
+                            precisam criar uma senha própria. Desmarque para só pré-cadastrar (a pessoa cria a conta
+                            sozinha pelo site).</p>
+
+                        <p class="admin-small" id="imp-colunas"></p>
+
+                        <div class="form-actions">
+                            <button class="button button--primary" type="submit" id="btn-importar" disabled>Importar</button>
+                        </div>
+                        <div class="form-status" id="imp-status" role="status" aria-live="polite" hidden></div>
+                    </form>
+
+                    <aside class="wt-card">
+                        <h2 class="admin-card-title">Como funciona</h2>
+                        <ol class="admin-steps">
+                            <li>No Google Forms, abra as respostas no Planilhas e baixe em <b>Arquivo › Fazer download ›
+                                    Microsoft Excel</b> (ou CSV).</li>
+                            <li>Suba o arquivo aqui. O site acha sozinho as colunas de <b>e-mail</b>, <b>nome</b>,
+                                <b>RA</b> e <b>grupo</b>.</li>
+                            <li>Confira a prévia e clique em Importar.</li>
+                            <li>Mande para cada pessoa: login = o e-mail dela; senha inicial = Mack@ + 4 últimos números do RA.</li>
+                            <li>Para promover alguém a team líder, use a aba <b>Usuários</b>.</li>
+                        </ol>
+                        <p class="admin-small">Ninguém é rebaixado: se a pessoa já for team líder ou admin, continua.</p>
+                    </aside>
+                </div>
+
+                <div class="wt-card imp-previa" id="imp-previa" hidden>
+                    <h2 class="admin-card-title" id="imp-previa-titulo">Prévia</h2>
+                    <div class="table-wrap">
+                        <table class="stats-table">
+                            <thead><tr><th>E-mail</th><th>Nome</th><th>RA</th><th>Grupo</th><th>Situação</th></tr></thead>
+                            <tbody id="imp-previa-corpo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
 </body>
+
 </html>

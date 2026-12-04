@@ -29,6 +29,31 @@ create table if not exists public.perfis (
 
 alter table public.perfis enable row level security;
 
+-- Campos novos (cadastro do site novo). "if not exists" deixa rodar de novo.
+alter table public.perfis add column if not exists ra                text;
+alter table public.perfis add column if not exists semestre          text;
+alter table public.perfis add column if not exists nascimento        date;
+alter table public.perfis add column if not exists email_responsavel text;
+-- true = a pessoa entrou com a senha inicial (Mack@ + RA) e precisa trocar
+alter table public.perfis add column if not exists trocar_senha      boolean not null default false;
+
+-- 1b) Pré-cadastro: lista importada da planilha de inscrição --------
+-- A admin importa (aba "Importar integrantes" do painel). Quando a pessoa
+-- cria a conta com o mesmo e-mail, ela já entra com este papel e grupo.
+create table if not exists public.pre_cadastros (
+    email           text primary key check (email = lower(email) and email like '%@%'),
+    nome            text not null default '',
+    ra              text,
+    grupo           text,
+    semestre        text check (semestre is null or semestre ~ '^[0-9]{4}/[12]$'),
+    papel           text not null default 'integrante'
+                    check (papel in ('aluna', 'integrante', 'lider')),
+    importado_em    timestamptz not null default now(),
+    conta_criada_em timestamptz
+);
+
+alter table public.pre_cadastros enable row level security;
+
 -- Nível numérico do papel
 create or replace function public.nivel_do_papel(p text)
 returns int language sql immutable as $$
@@ -72,6 +97,12 @@ returns void language sql security definer set search_path = public as $$
     update public.perfis set nome = left(trim(novo_nome), 80) where user_id = auth.uid();
 $$;
 
+-- Depois de trocar a senha inicial, a própria pessoa tira o aviso
+create or replace function public.senha_trocada()
+returns void language sql security definer set search_path = public as $$
+    update public.perfis set trocar_senha = false where user_id = auth.uid();
+$$;
+
 -- Nunca deixar o site sem nenhuma admin
 create or replace function public.proteger_ultima_admin()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -87,18 +118,36 @@ drop trigger if exists perfis_ultima_admin on public.perfis;
 create trigger perfis_ultima_admin before update on public.perfis
     for each row execute function public.proteger_ultima_admin();
 
--- Toda conta nova vira "aluna" automaticamente
+-- Toda conta nova vira "aluna" automaticamente.
+-- Se o e-mail estiver na lista de pré-cadastro (importada da planilha de
+-- inscrição), a conta já nasce com o papel, o grupo e o semestre de lá.
 create or replace function public.criar_perfil()
 returns trigger language plpgsql security definer set search_path = public as $$
+declare
+    pre public.pre_cadastros%rowtype;
 begin
-    insert into public.perfis (user_id, email, nome, consentimento_em)
+    select * into pre from public.pre_cadastros where email = lower(new.email);
+
+    insert into public.perfis (user_id, email, nome, papel, grupo, ra, semestre,
+                               nascimento, email_responsavel, consentimento_em)
     values (
         new.id,
         new.email,
-        coalesce(left(trim(new.raw_user_meta_data ->> 'nome'), 80), ''),
+        coalesce(nullif(left(trim(new.raw_user_meta_data ->> 'nome'), 80), ''), pre.nome, ''),
+        coalesce(pre.papel, 'aluna'),
+        pre.grupo,
+        pre.ra,
+        pre.semestre,
+        nullif(new.raw_user_meta_data ->> 'nascimento', '')::date,
+        nullif(lower(trim(new.raw_user_meta_data ->> 'email_responsavel')), ''),
         case when (new.raw_user_meta_data ->> 'consentimento') = 'true' then now() end
     )
     on conflict (user_id) do nothing;
+
+    if pre.email is not null then
+        update public.pre_cadastros set conta_criada_em = now() where email = pre.email;
+    end if;
+
     return new;
 end $$;
 
@@ -119,6 +168,42 @@ begin
         from public.admins a where a.user_id = p.user_id;
         drop table public.admins cascade;
     end if;
+end $$;
+
+-- Só admin vê e mexe no pré-cadastro
+drop policy if exists "admin cuida do pre-cadastro" on public.pre_cadastros;
+create policy "admin cuida do pre-cadastro" on public.pre_cadastros
+    for all to authenticated
+    using (public.eh_admin())
+    with check (public.eh_admin());
+
+-- Depois de importar: quem JÁ tinha conta recebe o papel e o grupo da planilha.
+-- Nunca rebaixa ninguém (uma team líder não volta a ser integrante).
+create or replace function public.aplicar_pre_cadastros()
+returns int language plpgsql security definer set search_path = public as $$
+declare
+    quantos int;
+begin
+    if not public.eh_admin() then
+        raise exception 'Só admin pode aplicar o pré-cadastro.';
+    end if;
+
+    update public.perfis p
+       set papel    = case when public.nivel_do_papel(pc.papel) > public.nivel_do_papel(p.papel)
+                           then pc.papel else p.papel end,
+           grupo    = coalesce(pc.grupo, p.grupo),
+           semestre = coalesce(pc.semestre, p.semestre),
+           ra       = coalesce(pc.ra, p.ra),
+           nome     = case when p.nome = '' then pc.nome else p.nome end
+      from public.pre_cadastros pc
+     where lower(p.email) = pc.email;
+
+    get diagnostics quantos = row_count;
+
+    update public.pre_cadastros pc set conta_criada_em = coalesce(pc.conta_criada_em, now())
+     where exists (select 1 from public.perfis p where lower(p.email) = pc.email);
+
+    return quantos;
 end $$;
 
 -- 2) Projetos & Eventos ------------------------------------------

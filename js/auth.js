@@ -1,13 +1,18 @@
 /* =============================================================
- * WomanTech — login, papéis e permissões (compartilhado)
+ * WomanTech — login, papéis e permissões (usado em várias páginas)
  *
  * PAPÉIS (cada um inclui tudo do anterior):
  *   aluna → integrante → lider (team líder) → admin
  *
- * PERMISSÕES EXTRAS: dadas a pessoas específicas pela página Usuários.
+ * PERMISSÕES EXTRAS: dadas a pessoas específicas pela aba Usuários
+ * do painel da coordenação.
  *
  * Importante: esconder botões aqui é só conforto visual. Quem de fato
  * bloqueia é o banco (regras em supabase/setup.sql).
+ *
+ * Precisa, antes deste arquivo:
+ *   <script src="js/config.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
  * ============================================================= */
 const NIVEIS = { aluna: 1, integrante: 2, lider: 3, admin: 4 };
 
@@ -25,16 +30,45 @@ const PERMISSOES = {
     postar_aulas: "Postar aulas"
 };
 
+// O config.js está preenchido?
+function supabaseConfigurado() {
+    return typeof SUPABASE_URL !== "undefined" && SUPABASE_URL !== "" && SUPABASE_ANON_KEY !== "";
+}
+
+// Evita que um texto vire HTML.
+function escapar(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto ?? "";
+    return div.innerHTML;
+}
+
+// "Isabella Cavalcanti" -> "IC"
+function iniciaisDe(nome) {
+    return (nome || "")
+        .trim()
+        .split(/\s+/)
+        .filter(parte => parte.length > 2)
+        .slice(0, 2)
+        .map(parte => parte[0].toUpperCase())
+        .join("");
+}
+
 const Auth = (function () {
-    const configurado = typeof supabaseConfigurado === "function" && supabaseConfigurado() && window.supabase;
+    const configurado = supabaseConfigurado() && window.supabase;
     const sb = configurado ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     let cache = null;
 
+    // Perfil de quem está logada (ou null).
     async function perfil(forcar = false) {
         if (!sb) return null;
         if (cache && !forcar) return cache;
+
         const { data: { session } } = await sb.auth.getSession();
-        if (!session) return (cache = null);
+        if (!session) {
+            cache = null;
+            return null;
+        }
+
         const { data } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
         cache = data || null;
         return cache;
@@ -50,38 +84,51 @@ const Auth = (function () {
         return true;
     }
 
+    // Troca o conteúdo da página por um aviso (sem acesso, sem login etc.).
     function telaAviso(icone, titulo, texto, botao) {
-        const main = document.querySelector("main");
-        main.innerHTML = `
-        <div class="container mx-auto px-4">
-            <section class="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-10 text-center">
-                <div class="w-16 h-16 mx-auto rounded-full bg-[#Ded9e2] text-[#682857] flex items-center justify-center text-2xl mb-4"><i class="fas ${icone}"></i></div>
-                <h1 class="text-2xl font-bold text-[#682857] mb-3">${titulo}</h1>
-                <p class="text-gray-600 mb-6">${texto}</p>
-                ${botao ? `<a href="${botao.href}" class="btn-primary inline-block px-8 py-3 rounded-full font-bold">${botao.texto}</a>` : ""}
-            </section>
-        </div>`;
+        const alvo = document.querySelector("main") || document.body;
+        alvo.innerHTML = `
+            <section class="section">
+                <div class="container">
+                    <div class="wt-card aviso-card">
+                        <span class="aviso-icone" aria-hidden="true">${icone}</span>
+                        <h1>${titulo}</h1>
+                        <p>${texto}</p>
+                        ${botao ? `<a class="button button--primary" href="${botao.href}">${botao.texto}</a>` : ""}
+                    </div>
+                </div>
+            </section>`;
     }
 
     // Use no topo de páginas restritas. Devolve o perfil ou null (e já mostra o aviso).
     async function exigir(regra = {}) {
         if (!sb) {
-            telaAviso("fa-plug", "Login ainda não conectado",
+            telaAviso("⚙", "Login ainda não conectado",
                 "Preencha <code>js/config.js</code> com os dados do Supabase e rode <code>supabase/setup.sql</code>. O passo a passo está no README.");
             return null;
         }
+
         const p = await perfil();
+
         if (!p) {
             const volta = encodeURIComponent(location.pathname.split("/").pop() + location.search);
-            location.replace(`login.html?volta=${volta}`);
+            location.replace(`entrar.html?volta=${volta}`);
             return null;
         }
+
+        // Entrou com a senha inicial (Mack@ + RA)? Primeiro precisa criar uma senha própria.
+        if (p.trocar_senha) {
+            location.replace("entrar.html?trocar=1");
+            return null;
+        }
+
         if (!pode(p, regra)) {
-            telaAviso("fa-lock", "Você não tem acesso a esta área",
-                `Sua conta é de <b>${NOMES_PAPEL[p.papel] || p.papel}</b>. Se precisar de acesso, fale com a coordenação do WomanTech.`,
+            telaAviso("!", "Você não tem acesso a esta área",
+                `Sua conta é de <b>${escapar(NOMES_PAPEL[p.papel] || p.papel)}</b>. Se precisar de acesso, fale com a coordenação do WomanTech.`,
                 { href: "area.html", texto: "Voltar para Minha área" });
             return null;
         }
+
         return p;
     }
 

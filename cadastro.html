@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastre-se | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/entrar.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/cadastro.js" defer></script>
+</head>
+
+<body class="login-page">
+    <div id="header"></div>
+    <main class="login-main">
+        <div class="login-shell">
+            <section class="login-intro"><a class="login-brand" href="index.html"><img
+                        class="site-logo__img" src="assets/icones/logo-womantech-branco.png" alt="" width="44" height="44"><span>WomanTech</span></a>
+                <h1>Crie sua conta e comece a aprender.</h1>
+                <p>Cadastro gratuito para alunas. Menores de 18 anos precisam informar o e-mail de um responsável,
+                    que vai autorizar o acesso (LGPD).</p>
+                <ul>
+                    <li>♧ Trilhas, provas e certificados</li>
+                </ul>
+            </section>
+            <section class="login-form-panel">
+                <!-- FORMULÁRIO DE CADASTRO -->
+                <form id="cadastro-form" class="login-form" novalidate>
+                    <p class="section-kicker">Nova conta</p>
+                    <h2>Cadastre-se</h2>
+                    <p>Todos os campos são obrigatórios.</p>
+
+                    <div class="error-summary" id="cadastro-erros" tabindex="-1" hidden>
+                        <h3>Não foi possível concluir o cadastro. Corrija os campos:</h3>
+                        <ul></ul>
+                    </div>
+
+                    <div class="signup-grid">
+                        <div class="signup-field signup-field--full">
+                            <label for="cad-nome">Nome completo</label>
+                            <input id="cad-nome" type="text" autocomplete="name" aria-describedby="cad-nome-erro">
+                            <p class="field-error" id="cad-nome-erro" hidden></p>
+                        </div>
+                        <div class="signup-field">
+                            <label for="cad-email">E-mail</label>
+                            <input id="cad-email" type="email" autocomplete="email" placeholder="nome@exemplo.com"
+                                aria-describedby="cad-email-erro">
+                            <p class="field-error" id="cad-email-erro" hidden></p>
+                        </div>
+                        <div class="signup-field">
+                            <label for="cad-nascimento">Data de nascimento</label>
+                            <input id="cad-nascimento" type="date" aria-describedby="cad-nascimento-erro">
+                            <p class="field-error" id="cad-nascimento-erro" hidden></p>
+                        </div>
+                        <!-- Só aparece para menores de 18 anos -->
+                        <div class="signup-field signup-field--full" id="campo-responsavel" hidden>
+                            <label for="cad-responsavel">E-mail do responsável (menores de 18 anos)</label>
+                            <input id="cad-responsavel" type="email" placeholder="responsavel@exemplo.com"
+                                aria-describedby="cad-responsavel-dica cad-responsavel-erro">
+                            <p class="field-hint" id="cad-responsavel-dica">Vamos enviar um pedido de autorização
+                                para esse e-mail.</p>
+                            <p class="field-error" id="cad-responsavel-erro" hidden></p>
+                        </div>
+                        <div class="signup-field">
+                            <label for="cad-senha">Senha</label>
+                            <input id="cad-senha" type="password" autocomplete="new-password"
+                                aria-describedby="cad-senha-dica cad-senha-erro">
+                            <p class="field-hint" id="cad-senha-dica">Mínimo de 8 caracteres, com pelo menos um
+                                número.</p>
+                            <p class="field-error" id="cad-senha-erro" hidden></p>
+                        </div>
+                        <div class="signup-field">
+                            <label for="cad-confirmar">Confirmar senha</label>
+                            <input id="cad-confirmar" type="password" autocomplete="new-password"
+                                aria-describedby="cad-confirmar-erro">
+                            <p class="field-error" id="cad-confirmar-erro" hidden></p>
+                        </div>
+                        <div class="signup-field signup-field--full">
+                            <label class="check-line" for="cad-termos">
+                                <input id="cad-termos" type="checkbox" aria-describedby="cad-termos-erro">
+                                Li e aceito os termos de uso e a política de privacidade (LGPD).
+                            </label>
+                            <p class="field-error" id="cad-termos-erro" hidden></p>
+                        </div>
+                    </div>
+
+                    <button class="button button--primary login-submit" type="submit" id="btn-criar">Criar conta</button>
+                    <div class="form-status" id="cadastro-status" role="status" aria-live="polite" hidden></div>
+                    <p class="signup-line">Já tem conta? <a href="entrar.html">Entrar</a></p>
+                </form>
+
+                <!-- TELA DE SUCESSO -->
+                <div class="login-form" id="cadastro-sucesso" tabindex="-1" hidden>
+                    <p class="section-kicker">Nova conta</p>
+                    <h2>Cadastre-se</h2>
+                    <div class="success-box" role="status">
+                        <strong>Cadastro realizado com sucesso!</strong>
+                        <p id="sucesso-texto">Enviamos um e-mail de confirmação.</p>
+                    </div>
+                    <div class="next-steps">
+                        <h3>Próximos passos</h3>
+                        <ol id="sucesso-passos">
+                            <li>Abra o e-mail e clique em "Confirmar cadastro".</li>
+                            <li>Entre na plataforma com seu e-mail e senha.</li>
+                        </ol>
+                    </div>
+                    <a class="button button--primary login-submit" href="entrar.html">Ir para o login</a>
+                </div>
+
+                <p class="login-note">Seus dados ficam guardados com segurança e só a coordenação do WomanTech tem acesso.</p>
+            </section>
+        </div>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>
