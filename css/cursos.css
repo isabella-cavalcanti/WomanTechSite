@@ -243,3 +243,53 @@
         flex: 1
     }
 }
+
+/* Enquanto não há cursos publicados */
+.courses-empty {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 36px 28px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: center
+}
+
+.courses-empty__icon {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--primary);
+    background: var(--surface-soft);
+    font-size: 1.6rem
+}
+
+.courses-empty h2 {
+    margin-bottom: 10px;
+    color: var(--heading)
+}
+
+.courses-empty p {
+    color: var(--body-text)
+}
+
+.courses-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px
+}
+
+.button--outline {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: transparent
+}
+
+html[data-contraste="alto"] .courses-empty {
+    border: 2px dashed #000
+}
