@@ -88,7 +88,10 @@ próprio Supabase e só obedece a admins.
 
 1. No Supabase, abra **Edge Functions › Deploy a new function › Via Editor**.
 2. Dê o nome **`admin-contas`** (exatamente assim).
-3. Apague o código de exemplo, cole o conteúdo de `supabase/functions/admin-contas/index.ts` e clique em **Deploy**.
+3. Apague **todo** o código de exemplo do `index.ts`, cole o conteúdo de `supabase/functions/admin-contas/index.ts` e
+   clique em **Deploy**.
+4. Nos detalhes da função, desligue **Verify JWT** (ou "Enforce JWT verification"). A própria função confere se quem
+   chamou é admin.
 
 Pronto: não precisa configurar chave nenhuma, o Supabase já entrega a `service_role` para a função.
 Sem essa função, o resto do site funciona; só os botões "Criar as contas agora" e "Voltar à senha inicial" avisam

@@ -44,17 +44,23 @@ Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
     const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const servico = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // Chave secreta: o próprio Supabase entrega para a função.
+    // Projetos novos usam SUPABASE_SECRET_KEYS; os antigos, SUPABASE_SERVICE_ROLE_KEY.
+    let servico = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    try {
+        const novas = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+        if (novas.default) servico = novas.default;
+    } catch (_erro) {
+        // sem chaves novas: fica a antiga
+    }
+
+    const admin = createClient(url, servico, { auth: { persistSession: false } });
 
     // 1) Quem está chamando? Precisa ser admin.
-    const quemChamou = createClient(url, anon, {
-        global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
-    });
-    const { data: { user } } = await quemChamou.auth.getUser();
+    const token = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+    const { data: { user } } = await admin.auth.getUser(token);
     if (!user) return resposta({ erro: "Faça login de novo." }, 401);
-
-    const admin = createClient(url, servico);
     const { data: perfil } = await admin.from("perfis").select("papel").eq("user_id", user.id).maybeSingle();
     if (!perfil || perfil.papel !== "admin") return resposta({ erro: "Só admins podem fazer isso." }, 403);
 
