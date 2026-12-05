@@ -14,15 +14,15 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/certificado.css">
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=2">
     <script src="js/acessibilidade.js"></script>
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/script.js" defer></script>
-    <script src="js/admin.js" defer></script>
-    <script src="js/admin-usuarios.js" defer></script>
+    <script src="js/admin.js?v=2" defer></script>
+    <script src="js/admin-usuarios.js?v=2" defer></script>
 </head>
 
 <body class="admin-page">
@@ -53,41 +53,22 @@
         </aside>
 
         <main class="admin-main">
-            <p class="badge-demo admin-demo" id="admin-demo">Estatísticas, aulas e provas ainda usam dados de exemplo (as tabelas dos cursos são a próxima fase). Usuários e Importar integrantes já gravam no banco.</p>
+            
 
             <!-- ================= ESTATÍSTICAS ================= -->
             <section class="admin-view" id="view-estatisticas">
                 <h1>Estatísticas dos cursos</h1>
                 <p class="admin-sub">Quantas alunas se inscreveram e quantas concluíram cada trilha.</p>
 
-                <div class="stat-grid">
-                    <article class="wt-card stat-card">
-                        <span class="stat-icon" aria-hidden="true">▥</span>
-                        <div><strong id="total-inscritas">0</strong><span>alunas inscritas nos cursos</span></div>
-                    </article>
-                    <article class="wt-card stat-card">
-                        <span class="stat-icon" aria-hidden="true">✓</span>
-                        <div><strong id="total-concluiram">0</strong><span>alunas concluíram os cursos</span></div>
-                    </article>
-                    <article class="wt-card stat-card">
-                        <span class="stat-icon" aria-hidden="true">%</span>
-                        <div><strong id="taxa-geral">0%</strong><span>taxa de conclusão</span></div>
-                    </article>
-                </div>
-
-                <div class="wt-card">
-                    <div class="admin-card-head">
-                        <h2>Inscritas e concluintes por trilha</h2>
-                        <span class="badge-demo">Dados de exemplo · 2026/2</span>
-                    </div>
-                    <div class="table-wrap">
-                        <table class="stats-table">
-                            <thead>
-                                <tr><th>Trilha</th><th>Inscritas</th><th>Concluíram</th><th>Taxa de conclusão</th></tr>
-                            </thead>
-                            <tbody id="stats-body"></tbody>
-                        </table>
-                    </div>
+                <div class="wt-card admin-embreve">
+                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
+                    <h2>Em breve</h2>
+                    <p>Os números aparecem aqui quando os primeiros cursos forem publicados e as alunas começarem a se inscrever.</p>
+                    <ul>
+                        <li>Total de alunas inscritas e concluintes</li>
+                        <li>Taxa de conclusão de cada trilha</li>
+                        <li>Tudo calculado direto do banco, sem digitar nada</li>
+                    </ul>
                 </div>
             </section>
 
@@ -96,52 +77,15 @@
                 <h1>Postar aula</h1>
                 <p class="admin-sub">Adicione vídeo, descrição e materiais a uma trilha.</p>
 
-                <div class="admin-two-cols">
-                    <form class="wt-card admin-form" id="form-aula" novalidate>
-                        <div class="form-row">
-                            <div>
-                                <label for="aula-trilha">Trilha</label>
-                                <select class="wt-input" id="aula-trilha"></select>
-                            </div>
-                            <div>
-                                <label for="aula-nivel">Nível</label>
-                                <select class="wt-input" id="aula-nivel">
-                                    <option>Iniciante</option>
-                                    <option>Intermediário</option>
-                                    <option>Avançado</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <label for="aula-titulo">Título da aula</label>
-                        <input class="wt-input" id="aula-titulo" type="text" placeholder="Ex.: Layout responsivo"
-                            aria-describedby="aula-titulo-erro">
-                        <p class="field-error" id="aula-titulo-erro" hidden></p>
-
-                        <label for="aula-video">Link do vídeo (YouTube, não listado)</label>
-                        <input class="wt-input" id="aula-video" type="url" placeholder="https://youtu.be/..."
-                            aria-describedby="aula-video-erro">
-                        <p class="field-error" id="aula-video-erro" hidden></p>
-
-                        <label for="aula-descricao">Descrição</label>
-                        <textarea class="wt-input" id="aula-descricao" rows="3"
-                            placeholder="Resumo do que a aluna vai aprender..."></textarea>
-
-                        <label for="aula-material">Material de apoio (PDF, slides ou arquivos)</label>
-                        <input class="wt-input upload-box" id="aula-material" type="file" multiple>
-
-                        <div class="form-actions">
-                            <button class="button button--outline" type="button" id="aula-rascunho">Salvar rascunho</button>
-                            <button class="button button--primary" type="submit">Publicar aula</button>
-                        </div>
-                        <p class="form-feedback" id="aula-feedback" role="status" aria-live="polite"></p>
-                    </form>
-
-                    <aside class="wt-card">
-                        <h2 class="admin-card-title">Aulas da trilha</h2>
-                        <p class="admin-small" id="aulas-resumo"></p>
-                        <ol class="lesson-list" id="lista-aulas"></ol>
-                    </aside>
+                <div class="wt-card admin-embreve">
+                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
+                    <h2>Em breve</h2>
+                    <p>Esta tela será liberada junto com a criação das trilhas no banco (próxima fase do site).</p>
+                    <ul>
+                        <li>Escolher trilha e nível (Iniciante, Intermediário ou Avançado)</li>
+                        <li>Link do vídeo no YouTube (não listado) e descrição</li>
+                        <li>Materiais de apoio em PDF ou slides</li>
+                    </ul>
                 </div>
             </section>
 
@@ -150,65 +94,15 @@
                 <h1>Montar prova</h1>
                 <p class="admin-sub">Defina as regras da prova final e cadastre questões no banco.</p>
 
-                <div class="admin-two-cols">
-                    <form class="wt-card admin-form" id="form-regras" novalidate>
-                        <h2 class="admin-card-title">Regras da prova</h2>
-                        <label for="prova-trilha">Trilha</label>
-                        <select class="wt-input" id="prova-trilha"></select>
-
-                        <div class="form-row">
-                            <div>
-                                <label for="prova-questoes">Nº de questões</label>
-                                <input class="wt-input" id="prova-questoes" type="number" min="1" value="15">
-                            </div>
-                            <div>
-                                <label for="prova-tempo">Tempo (minutos)</label>
-                                <input class="wt-input" id="prova-tempo" type="number" min="5" value="30">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div>
-                                <label for="prova-tentativas">Tentativas</label>
-                                <input class="wt-input" id="prova-tentativas" type="number" min="1" value="2">
-                            </div>
-                            <div>
-                                <label for="prova-nota">Nota mínima (0 a 10)</label>
-                                <input class="wt-input" id="prova-nota" type="number" min="0" max="10" step="0.5" value="7">
-                            </div>
-                        </div>
-                        <label class="check-inline"><input type="checkbox" id="prova-embaralhar" checked>
-                            Sortear questões e embaralhar alternativas</label>
-                        <label class="check-inline"><input type="checkbox" id="prova-telacheia" checked>
-                            Exigir tela cheia e registrar saídas da aba</label>
-
-                        <div class="form-actions">
-                            <a class="button button--outline" href="prova.html">Ver como aluna</a>
-                            <button class="button button--primary" type="submit">Salvar regras</button>
-                        </div>
-                        <p class="form-feedback" id="regras-feedback" role="status" aria-live="polite"></p>
-                    </form>
-
-                    <div class="wt-card">
-                        <h2 class="admin-card-title">Banco de questões</h2>
-                        <p class="admin-small" id="banco-resumo"></p>
-                        <ol class="question-bank" id="banco-questoes"></ol>
-
-                        <form class="admin-form new-question" id="form-questao" novalidate>
-                            <h3>Nova questão</h3>
-                            <label for="q-enunciado">Enunciado</label>
-                            <input class="wt-input" id="q-enunciado" type="text" aria-describedby="q-enunciado-erro">
-                            <p class="field-error" id="q-enunciado-erro" hidden></p>
-                            <fieldset class="alt-fieldset">
-                                <legend>Alternativas (marque a correta)</legend>
-                                <div class="alt-line"><input type="radio" name="q-correta" value="0" checked aria-label="A é a correta"><input class="wt-input" type="text" placeholder="Alternativa A" data-alt></div>
-                                <div class="alt-line"><input type="radio" name="q-correta" value="1" aria-label="B é a correta"><input class="wt-input" type="text" placeholder="Alternativa B" data-alt></div>
-                                <div class="alt-line"><input type="radio" name="q-correta" value="2" aria-label="C é a correta"><input class="wt-input" type="text" placeholder="Alternativa C" data-alt></div>
-                                <div class="alt-line"><input type="radio" name="q-correta" value="3" aria-label="D é a correta"><input class="wt-input" type="text" placeholder="Alternativa D" data-alt></div>
-                            </fieldset>
-                            <p class="field-error" id="q-alt-erro" hidden></p>
-                            <button class="button button--primary" type="submit">+ Adicionar ao banco</button>
-                        </form>
-                    </div>
+                <div class="wt-card admin-embreve">
+                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
+                    <h2>Em breve</h2>
+                    <p>Esta tela será liberada junto com a criação das trilhas no banco (próxima fase do site).</p>
+                    <ul>
+                        <li>Número de questões, tempo, tentativas e nota mínima</li>
+                        <li>Banco de questões com sorteio e alternativas embaralhadas</li>
+                        <li>Tela cheia e registro de saídas da aba durante a prova</li>
+                    </ul>
                 </div>
             </section>
 

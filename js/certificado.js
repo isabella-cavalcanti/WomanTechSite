@@ -3,23 +3,9 @@
 // Na versão final, a busca será feita no banco de dados.
 // =========================================================
 
-// Certificados de exemplo (dados fictícios).
-const certificados = [
-    {
-        codigo: "WT-2026-CS1-A4F7",
-        nome: "Juliana Souza",
-        trilha: "Criando sites (com e sem IA) · Iniciante",
-        horas: 12,
-        data: "15/08/2026"
-    },
-    {
-        codigo: "WT-2026-PP1-B2C9",
-        nome: "Mariana Lima",
-        trilha: "Primeiros passos em programação · Iniciante",
-        horas: 10,
-        data: "02/09/2026"
-    }
-];
+// Lista de certificados emitidos. Ainda está vazia: os primeiros certificados
+// saem quando os cursos começarem. Na versão final, a busca será feita no banco.
+const certificados = [];
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("cert-form");
