@@ -17,7 +17,7 @@ async function explicarErroFuncao(error, data) {
     } catch (e) { /* resposta sem texto */ }
 
     if (error.name === "FunctionsFetchError") {
-        return "O site não conseguiu falar com a função admin-contas. Confira se ela foi publicada (Deploy) com o nome admin-contas, exatamente assim.";
+        return "O site não conseguiu falar com a função admin-contas. Quase sempre é a opção \"Verify JWT\" ligada: abra Edge Functions › admin-contas › Details, desligue \"Verify JWT with legacy secret\" e clique em Save. Se a função não aparecer na lista, publique (Deploy) com o nome admin-contas.";
     }
     if (status === 404) {
         return "A função admin-contas não foi encontrada. Confira o nome dela em Edge Functions (tem que ser admin-contas).";
