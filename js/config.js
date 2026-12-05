@@ -1,15 +1,12 @@
 /*
- * CONFIGURAÇÃO DO SUPABASE (banco de dados + login de admin)
+ * CONFIGURAÇÃO DO SUPABASE (login e banco de dados)
  * --------------------------------------------------------------
- * Preencha com os dados do projeto no Supabase:
- *   Project Settings → API → "Project URL" e "anon public key".
+ * Project URL e publishable key do projeto WomanTech no Supabase
+ * (Settings › API Keys e Settings › Data API).
  *
- * A chave "anon" pode ficar pública: quem protege os dados são as
+ * A publishable key pode ficar pública: quem protege os dados são as
  * regras de segurança (RLS) criadas pelo arquivo supabase/setup.sql.
- * NUNCA coloque aqui a chave "service_role".
- *
- * Enquanto estiver vazio, o site mostra só os projetos de
- * js/dados-projetos.js e o painel de admin fica desativado.
+ * NUNCA coloque aqui a secret key (sb_secret_...).
  */
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://kepzycjhingptrrbqiqy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KkQaKQfwkX_3DPIpYMLSHQ_6nuupezw";
