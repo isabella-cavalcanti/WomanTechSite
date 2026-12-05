@@ -4,6 +4,33 @@
 // Usa: Auth (auth.js), mostrarErro() (script.js) e a biblioteca XLSX.
 // =========================================================
 
+// Explica em português por que a função admin-contas não funcionou.
+// Assim dá para saber o que arrumar no Supabase.
+async function explicarErroFuncao(error, data) {
+    if (data && data.erro) return data.erro;
+    if (!error) return "";
+
+    const status = error.context && error.context.status;
+    let corpo = "";
+    try {
+        corpo = JSON.stringify(await error.context.json());
+    } catch (e) { /* resposta sem texto */ }
+
+    if (error.name === "FunctionsFetchError") {
+        return "O site não conseguiu falar com a função admin-contas. Confira se ela foi publicada (Deploy) com o nome admin-contas, exatamente assim.";
+    }
+    if (status === 404) {
+        return "A função admin-contas não foi encontrada. Confira o nome dela em Edge Functions (tem que ser admin-contas).";
+    }
+    if (status === 401 && /jwt/i.test(corpo)) {
+        return "O Supabase bloqueou o pedido antes de chegar na função. Abra Edge Functions › admin-contas › Details e desligue \"Verify JWT with legacy secret\" (Enforce JWT verification). Depois clique em Save.";
+    }
+    if (corpo.includes("erro")) {
+        try { return JSON.parse(corpo).erro; } catch (e) { /* segue */ }
+    }
+    return `A função admin-contas respondeu com erro ${status || ""}. Veja os detalhes em Edge Functions › admin-contas › Logs.`;
+}
+
 document.addEventListener("admin-pronto", evento => {
     const eu = evento.detail;
 
@@ -221,7 +248,7 @@ document.addEventListener("admin-pronto", evento => {
             statusLinha.className = ok ? "admin-small imp-ok" : "admin-small imp-erro";
             statusLinha.textContent = ok
                 ? "✓ Senha voltou para Mack@ + RA. Ela troca no próximo login."
-                : ((data && data.erro) || "Não foi possível. Confira se a função admin-contas foi instalada.");
+                : (await explicarErroFuncao(error, data) || "Não foi possível agora. Tente de novo.");
             return;
         }
 
@@ -407,7 +434,9 @@ document.addEventListener("admin-pronto", evento => {
             const resposta = await sb.functions.invoke("admin-contas", {
                 body: { acao: "criar", pessoas: registros.map(r => ({ email: r.email, nome: r.nome, ra: r.ra })) }
             });
-            criacao = resposta.error ? { falhou: true } : resposta.data;
+            criacao = resposta.error || (resposta.data && resposta.data.erro)
+                ? { falhou: true, motivo: await explicarErroFuncao(resposta.error, resposta.data) }
+                : resposta.data;
         }
 
         botao.disabled = false;
@@ -424,7 +453,8 @@ document.addEventListener("admin-pronto", evento => {
             `Contas que já existiam e foram atualizadas agora: ${atualizadas}.`;
 
         if (criacao && criacao.falhou) {
-            texto += " Não consegui criar as contas novas: confira se a função admin-contas foi instalada no Supabase (README).";
+            texto += " As pessoas ficaram pré-cadastradas, mas as contas ainda não foram criadas. Motivo: " + criacao.motivo +
+                " Depois de arrumar, é só importar a planilha de novo (quem já tem conta não é cadastrada duas vezes).";
         } else if (criacao) {
             texto += ` Contas novas criadas com a senha inicial: ${criacao.criadas}.`;
             if (criacao.sem_ra.length) texto += ` Sem RA (não criadas): ${criacao.sem_ra.join(", ")}.`;

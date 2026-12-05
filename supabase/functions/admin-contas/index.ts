@@ -55,6 +55,10 @@ Deno.serve(async (req) => {
         // sem chaves novas: fica a antiga
     }
 
+    if (!servico) {
+        return resposta({ erro: "A função não encontrou a chave secreta do Supabase. Publique a função de novo pelo painel (Edge Functions)." }, 500);
+    }
+
     const admin = createClient(url, servico, { auth: { persistSession: false } });
 
     // 1) Quem está chamando? Precisa ser admin.
