@@ -108,9 +108,10 @@ publicar: gere o JSON e a foto no Publicador e envie os dois para a pasta `publi
 
 ## Formulário de contato
 
-Envia pelo [FormSubmit](https://formsubmit.co), sem servidor. **Hoje está em teste** e manda para
-`im10734949@gmail.com`; quando o e-mail do WomanTech estiver pronto, troque o endereço no `action` do formulário em
-`contato.html`. Na primeira mensagem, o FormSubmit manda um e-mail de ativação: é só clicar em "Activate Form".
+Envia pelo [FormSubmit](https://formsubmit.co), sem servidor, para `womantech.fci@gmail.com`. Na primeira mensagem, o
+FormSubmit manda um e-mail de ativação: é só clicar em "Activate Form". Depois de ativar, o FormSubmit também manda um
+código aleatório; troque o e-mail no `action` do formulário em `contato.html` por esse código para o endereço não
+aparecer no código do site.
 
 ## Pendências
 
