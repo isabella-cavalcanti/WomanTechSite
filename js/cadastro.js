@@ -5,7 +5,34 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("cadastro-form");
-    const nascimento = document.getElementById("cad-nascimento");
+    const dia = document.getElementById("cad-dia");
+    const mes = document.getElementById("cad-mes");
+    const ano = document.getElementById("cad-ano");
+
+    // Preenche os dias (1 a 31) e os anos (do ano atual - 8 até 1940).
+    for (let d = 1; d <= 31; d++) {
+        const opcao = document.createElement("option");
+        opcao.value = String(d).padStart(2, "0");
+        opcao.textContent = d;
+        dia.appendChild(opcao);
+    }
+
+    const anoAtual = new Date().getFullYear();
+    for (let a = anoAtual - 8; a >= 1940; a--) {
+        const opcao = document.createElement("option");
+        opcao.value = a;
+        opcao.textContent = a;
+        ano.appendChild(opcao);
+    }
+
+    // Junta as três listas numa data "AAAA-MM-DD" (ou "" se faltar algo ou a data não existir, como 31/02).
+    function lerNascimento() {
+        if (!dia.value || !mes.value || !ano.value) return "";
+        const texto = `${ano.value}-${mes.value}-${dia.value}`;
+        const data = new Date(texto + "T00:00:00");
+        if (data.getMonth() + 1 !== Number(mes.value)) return "";
+        return texto;
+    }
     const campoResponsavel = document.getElementById("campo-responsavel");
 
     if (!form) return;
@@ -27,13 +54,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function ehMenorDeIdade() {
-        if (!nascimento.value) return false;
-        return calcularIdade(nascimento.value) < 18;
+        const data = lerNascimento();
+        if (!data) return false;
+        return calcularIdade(data) < 18;
     }
 
     // Mostra o campo do responsável só para menores de 18 anos.
-    nascimento.addEventListener("change", () => {
-        campoResponsavel.hidden = !ehMenorDeIdade();
+    [dia, mes, ano].forEach(lista => {
+        lista.addEventListener("change", () => {
+            campoResponsavel.hidden = !ehMenorDeIdade();
+        });
     });
 
     form.addEventListener("submit", async evento => {
@@ -53,9 +83,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 mensagem: "Digite um e-mail válido, como nome@exemplo.com."
             },
             {
-                campo: nascimento,
-                regra: valor => valor !== "" && calcularIdade(valor) >= 8 && calcularIdade(valor) <= 100,
-                mensagem: "Informe uma data de nascimento válida, como 15/03/2008."
+                campo: dia,
+                regra: () => lerNascimento() !== "",
+                mensagem: "Escolha o dia, o mês e o ano em que você nasceu (a data precisa existir)."
             },
             {
                 campo: senha,
@@ -112,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
             options: {
                 data: {
                     nome: document.getElementById("cad-nome").value.trim(),
-                    nascimento: nascimento.value,
+                    nascimento: lerNascimento(),
                     email_responsavel: ehMenorDeIdade() ? document.getElementById("cad-responsavel").value.trim() : "",
                     consentimento: "true"
                 },

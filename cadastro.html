@@ -52,16 +52,44 @@
                             <input id="cad-nome" type="text" autocomplete="name" aria-describedby="cad-nome-erro">
                             <p class="field-error" id="cad-nome-erro" hidden></p>
                         </div>
-                        <div class="signup-field">
+                        <div class="signup-field signup-field--full">
                             <label for="cad-email">E-mail</label>
                             <input id="cad-email" type="email" autocomplete="email" placeholder="nome@exemplo.com"
                                 aria-describedby="cad-email-erro">
                             <p class="field-error" id="cad-email-erro" hidden></p>
                         </div>
-                        <div class="signup-field">
-                            <label for="cad-nascimento">Data de nascimento</label>
-                            <input id="cad-nascimento" type="date" aria-describedby="cad-nascimento-erro">
-                            <p class="field-error" id="cad-nascimento-erro" hidden></p>
+                        <div class="signup-field signup-field--full">
+                            <!-- Três listas (dia, mês, ano): mais fácil que o calendário para escolher o ano -->
+                            <fieldset class="data-nasc" aria-describedby="cad-dia-erro">
+                                <legend>Data de nascimento</legend>
+                                <div class="data-nasc__campos">
+                                    <label class="visually-hidden" for="cad-dia">Dia</label>
+                                    <select id="cad-dia" aria-describedby="cad-dia-erro">
+                                        <option value="">Dia</option>
+                                    </select>
+                                    <label class="visually-hidden" for="cad-mes">Mês</label>
+                                    <select id="cad-mes">
+                                        <option value="">Mês</option>
+                                        <option value="01">Janeiro</option>
+                                        <option value="02">Fevereiro</option>
+                                        <option value="03">Março</option>
+                                        <option value="04">Abril</option>
+                                        <option value="05">Maio</option>
+                                        <option value="06">Junho</option>
+                                        <option value="07">Julho</option>
+                                        <option value="08">Agosto</option>
+                                        <option value="09">Setembro</option>
+                                        <option value="10">Outubro</option>
+                                        <option value="11">Novembro</option>
+                                        <option value="12">Dezembro</option>
+                                    </select>
+                                    <label class="visually-hidden" for="cad-ano">Ano</label>
+                                    <select id="cad-ano">
+                                        <option value="">Ano</option>
+                                    </select>
+                                </div>
+                                <p class="field-error" id="cad-dia-erro" hidden></p>
+                            </fieldset>
                         </div>
                         <!-- Só aparece para menores de 18 anos -->
                         <div class="signup-field signup-field--full" id="campo-responsavel" hidden>
