@@ -238,6 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     const teamSemester = document.getElementById("team-semester");
+    const SEMESTRE_ATUAL_EQUIPE = "2026-2"; // troque quando mudar o semestre
 
     let selectedTeamCategory = "all";
 
@@ -246,11 +247,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         teamCards.forEach(card => {
             const category = card.dataset.teamCategory;
-            const cardSemester = card.dataset.semester || "all";
+            // Uma pessoa pode ter vários semestres: data-semester="2026-1 2026-2"
+            const semestres = (card.dataset.semester || "all").split(" ");
+            const ehPessoa = card.classList.contains("person-card") &&
+                !card.classList.contains("person-card--new");
+            // "Já passaram por aqui" = quem não está no semestre atual
+            const jaPassou = ehPessoa && !semestres.includes(SEMESTRE_ATUAL_EQUIPE);
 
             const categoryOk =
                 selectedTeamCategory === "all" ||
                 category === selectedTeamCategory ||
+                (selectedTeamCategory === "former" && jaPassou) ||
                 (
                     selectedTeamCategory === "bolsistas" &&
                     category === "voluntarias"
@@ -262,10 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const semesterOk =
                 semester === "all" ||
-                cardSemester === semester ||
+                semestres.includes(semester) ||
                 (
                     card.classList.contains("coordinator-card") &&
-                    semester === "2026-2"
+                    semester === SEMESTRE_ATUAL_EQUIPE
                 );
 
             card.hidden = !(categoryOk && semesterOk);

@@ -276,3 +276,55 @@
         flex: 1
     }
 }
+/* Fotos e links da equipe */
+.avatar--foto {
+    display: block;
+    object-fit: cover;
+    background: #eee6ee
+}
+
+.coordinator-card .avatar--foto {
+    margin: 0 auto 14px
+}
+
+.coordinator-links {
+    margin: 4px 0 0;
+    font-size: .8rem
+}
+
+.coordinator-links a,
+.professor-list a,
+.person-link {
+    color: var(--primary);
+    font-weight: 700
+}
+
+.professor-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.professor-list li span {
+    display: flex;
+    flex-direction: column
+}
+
+.professor-list small {
+    color: #8a7f8b;
+    font-size: .7rem
+}
+
+.professor-foto {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover
+}
+
+.person-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: .75rem
+}
