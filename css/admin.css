@@ -687,3 +687,26 @@ html[data-contraste="alto"] :is(.lesson-list, .question-bank) li {
     display: flex;
     gap: 6px
 }
+
+/* Mensagens de boas-vindas depois de importar */
+.imp-mensagens {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft)
+}
+
+.imp-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: .85rem
+}
+
+.imp-msg span {
+    flex: 1 1 220px
+}

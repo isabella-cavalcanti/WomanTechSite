@@ -430,7 +430,12 @@ document.addEventListener("admin-pronto", evento => {
 
         // 3) Criar as contas que faltam, com a senha inicial (função admin-contas).
         let criacao = null;
+        let jaTinhamConta = new Set();
         if (!error && document.getElementById("imp-criar-contas").checked) {
+            // Quem já tinha conta antes (para não mandar senha inicial errada para essa pessoa)
+            const antes = await sb.from("perfis").select("email");
+            jaTinhamConta = new Set((antes.data || []).map(p => String(p.email).toLowerCase()));
+
             const resposta = await sb.functions.invoke("admin-contas", {
                 body: { acao: "criar", pessoas: registros.map(r => ({ email: r.email, nome: r.nome, ra: r.ra })) }
             });
@@ -466,6 +471,78 @@ document.addEventListener("admin-pronto", evento => {
         status.classList.toggle("is-error", !!(criacao && criacao.falhou));
         status.textContent = texto;
         status.hidden = false;
+
+        // O site não manda e-mail sozinho: mostra a mensagem pronta para a coordenação enviar.
+        if (criacao && !criacao.falhou) {
+            const novas = registros.filter(r =>
+                !jaTinhamConta.has(r.email.toLowerCase()) &&
+                String(r.ra || "").replace(/\D/g, "").length >= 4 &&
+                !criacao.erros.includes(r.email));
+            mostrarMensagens(novas);
+        }
         carregarUsuarios();
     });
 });
+
+// Monta a mensagem de boas-vindas com login e senha inicial de cada pessoa nova.
+function mensagemBoasVindas(pessoa) {
+    const senha = "Mack@" + String(pessoa.ra).replace(/\D/g, "").slice(-4);
+    const site = new URL("entrar.html", location.href).href;
+    const assunto = "Seu acesso ao site do WomanTech";
+    const corpo =
+        `Olá, ${pessoa.nome || ""}!\n\n` +
+        `Sua conta no site do WomanTech foi criada.\n\n` +
+        `Site: ${site}\n` +
+        `Login: ${pessoa.email}\n` +
+        `Senha inicial: ${senha}\n\n` +
+        `No primeiro acesso o site vai pedir para você criar uma senha só sua.\n\n` +
+        `Qualquer dúvida, é só falar com a coordenação.\nEquipe WomanTech`;
+    return { assunto, corpo };
+}
+
+function mostrarMensagens(pessoas) {
+    const area = document.getElementById("imp-mensagens");
+    area.innerHTML = "";
+    if (!pessoas.length) {
+        area.hidden = true;
+        return;
+    }
+
+    const titulo = document.createElement("h3");
+    titulo.className = "admin-card-title";
+    titulo.textContent = "Avise as pessoas novas";
+    const explica = document.createElement("p");
+    explica.className = "admin-small";
+    explica.textContent = "O site não manda e-mail sozinho. Clique em \"Abrir e-mail\" para abrir a mensagem pronta no seu e-mail, ou copie e mande pelo WhatsApp.";
+    area.append(titulo, explica);
+
+    const todas = [];
+    pessoas.forEach(p => {
+        const msg = mensagemBoasVindas(p);
+        todas.push(msg.corpo);
+
+        const linha = document.createElement("div");
+        linha.className = "imp-msg";
+        const nome = document.createElement("span");
+        nome.textContent = `${p.nome || p.email} — ${p.email}`;
+
+        const abrir = document.createElement("a");
+        abrir.className = "link-mini";
+        abrir.href = `mailto:${p.email}?subject=${encodeURIComponent(msg.assunto)}&body=${encodeURIComponent(msg.corpo)}`;
+        abrir.textContent = "Abrir e-mail";
+
+        const copiar = document.createElement("button");
+        copiar.type = "button";
+        copiar.className = "link-mini";
+        copiar.textContent = "Copiar mensagem";
+        copiar.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(msg.corpo); copiar.textContent = "Copiada!"; }
+            catch (e) { copiar.textContent = "Não deu para copiar"; }
+        });
+
+        linha.append(nome, abrir, copiar);
+        area.appendChild(linha);
+    });
+
+    area.hidden = false;
+}
