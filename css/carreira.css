@@ -1,4 +1,4 @@
-/* CARREIRA — filtros laterais e mural de vagas do protótipo */
+/* CARREIRA — filtros laterais e mural de vagas */
 .career-banner {
     padding: 31px 0 35px
 }
@@ -426,4 +426,37 @@
         padding: 7px 10px;
         font-size: .7rem
     }
+}
+/* Vagas vindas do banco */
+.career-loading {
+    padding: 24px;
+    color: var(--muted);
+    text-align: center
+}
+
+.job-desc {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: .9rem
+}
+
+.job-actions a.button {
+    text-decoration: none
+}
+
+.career-comunidade {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-soft)
+}
+
+.career-comunidade p {
+    margin: 4px 0 8px;
+    font-size: .85rem
+}
+
+.career-comunidade a {
+    color: var(--primary);
+    font-weight: 700
 }

@@ -1,13 +1,14 @@
 // =========================================================
 // PAINEL DA COORDENAÇÃO — controle de acesso e troca de telas
-// As abas Usuários e Importar integrantes ficam em admin-usuarios.js.
-// Estatísticas, Postar aula e Montar prova chegam com as tabelas dos cursos.
+// Cada aba tem o seu arquivo: admin-usuarios.js, admin-aulas.js, admin-prova.js,
+// admin-vagas.js e admin-estatisticas.js.
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
     // ---------- Quem pode abrir o painel ----------
-    // Admin vê tudo. Quem tem a permissão "Postar aulas" vê só Postar aula e Montar prova.
+    // Admin vê tudo. Quem tem uma permissão especial vê só as abas dela
+    // (ex.: "Postar aulas" → Postar aula e Montar prova; "Aprovar vagas" → Vagas).
     let eu = null;
 
     if (Auth.configurado) {
@@ -18,10 +19,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        const ehAdmin = Auth.pode(eu, { nivel: "admin" });
-        const postaAulas = Auth.pode(eu, { permissao: "postar_aulas" });
+        // Esconde as abas que a pessoa não pode usar
+        document.querySelectorAll("[data-precisa]").forEach(botao => {
+            const precisa = botao.dataset.precisa;
+            const pode = precisa === "admin"
+                ? Auth.pode(eu, { nivel: "admin" })
+                : Auth.pode(eu, { permissao: precisa });
+            botao.hidden = !pode;
+        });
 
-        if (!ehAdmin && !postaAulas) {
+        if (!document.querySelector("[data-precisa]:not([hidden])")) {
             document.querySelector(".admin-sidebar").hidden = true;
             document.querySelector(".admin-layout").classList.add("admin-layout--bloqueado");
             Auth.telaAviso("!", "Você não tem acesso a esta área",
@@ -34,10 +41,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("admin-nome").textContent = nome;
         document.getElementById("admin-iniciais").textContent = iniciaisDe(nome) || nome[0].toUpperCase();
         document.getElementById("admin-papel").textContent = NOMES_PAPEL[eu.papel] || eu.papel;
-
-        if (!ehAdmin) {
-            document.querySelectorAll("[data-so-admin], [data-view='estatisticas']").forEach(b => b.hidden = true);
-        }
     }
 
     // ---------- Troca de telas pelo menu lateral ----------

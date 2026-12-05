@@ -636,3 +636,54 @@ html[data-contraste="alto"] :is(.lesson-list, .question-bank) li {
 .link-mini--perigo {
     color: var(--error)
 }
+
+/* Vagas e Montar prova */
+.vaga-admin-lista {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none
+}
+
+.vaga-admin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px
+}
+
+.vaga-admin small {
+    display: block;
+    color: var(--muted);
+    font-size: .8rem
+}
+
+.vaga-admin a {
+    font-size: .8rem
+}
+
+.vaga-admin .lesson-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px
+}
+
+.vaga-admin .vaga-vencida {
+    color: var(--error)
+}
+
+.question-bank li small {
+    display: block;
+    color: var(--muted);
+    font-size: .75rem
+}
+
+.question-bank li .lesson-acoes {
+    display: flex;
+    gap: 6px
+}

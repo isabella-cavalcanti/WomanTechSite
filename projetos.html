@@ -12,9 +12,13 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/acessibilidade.css">
-    <link rel="stylesheet" href="css/projetos.css">
+    <link rel="stylesheet" href="css/projetos.css?v=2">
     <script src="js/acessibilidade.js"></script>
-    <script src="js/script.js" defer></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/projetos.js" defer></script>
 </head>
 
 <body>
@@ -50,8 +54,7 @@
                 </aside>
                 <div class="project-content">
                     <div class="project-results-line">
-                        <p>Momentos da nossa trajetória</p><span id="project-count" aria-live="polite">6
-                            registros</span>
+                        <p>Momentos da nossa trajetória</p><span id="project-count" aria-live="polite"></span>
                     </div>
                     <div class="project-grid" id="project-grid">
                         <article class="project-card" data-project-semester="2026/1" data-project-type="visita">

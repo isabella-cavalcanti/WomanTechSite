@@ -1,37 +1,12 @@
 // =========================================================
-// PROVA FINAL (protótipo)
-// - sorteia 15 questões de um banco maior
-// - embaralha as alternativas
-// - cronômetro de 30 minutos
+// PROVA FINAL (prova.html?t=<id da trilha>)
+// - o BANCO sorteia as questões e manda SEM a resposta certa
+// - aqui só embaralhamos as alternativas e marcamos o tempo
+// - o BANCO corrige e, se passou, já emite o certificado
 // - pede tela cheia e registra saídas (máximo de 3)
 // =========================================================
 
-// Banco de questões de exemplo. "certa" é o índice da alternativa correta.
-const banco = [
-    { pergunta: "Para que serve uma media query no CSS?", opcoes: ["Aplicar estilos diferentes conforme o tamanho da tela", "Deixar o site mais rápido no servidor", "Guardar dados da usuária no navegador", "Criar animações automáticas"], certa: 0 },
-    { pergunta: "Qual tag HTML cria um link?", opcoes: ["<a>", "<link>", "<p>", "<div>"], certa: 0 },
-    { pergunta: "Qual tag é usada para o título principal da página?", opcoes: ["<h1>", "<title>", "<head>", "<strong>"], certa: 0 },
-    { pergunta: "Qual propriedade CSS muda a cor do texto?", opcoes: ["color", "background", "font-size", "border"], certa: 0 },
-    { pergunta: "O que significa HTML?", opcoes: ["Linguagem de marcação de hipertexto", "Linguagem de programação de servidores", "Um tipo de banco de dados", "Um editor de imagens"], certa: 0 },
-    { pergunta: "Onde colocamos o CSS externo no HTML?", opcoes: ["Em um <link> dentro do <head>", "Dentro de um <p>", "No final do <footer>", "Dentro de um <img>"], certa: 0 },
-    { pergunta: "O atributo alt em uma imagem serve para:", opcoes: ["Descrever a imagem para leitores de tela", "Mudar o tamanho da imagem", "Deixar a imagem redonda", "Esconder a imagem"], certa: 0 },
-    { pergunta: "Qual unidade acompanha o tamanho de fonte da página?", opcoes: ["rem", "px", "cm", "pt"], certa: 0 },
-    { pergunta: "O que o display: flex faz?", opcoes: ["Organiza os filhos em linha ou coluna", "Esconde o elemento", "Deixa o texto em negrito", "Cria uma tabela"], certa: 0 },
-    { pergunta: "Qual tag cria uma lista com marcadores?", opcoes: ["<ul>", "<ol>", "<li>", "<list>"], certa: 0 },
-    { pergunta: "Para publicar um site estático grátis, podemos usar:", opcoes: ["GitHub Pages", "Microsoft Word", "Excel", "Paint"], certa: 0 },
-    { pergunta: "Ao gerar um site com IA, é importante:", opcoes: ["Revisar e entender o código gerado", "Publicar sem olhar", "Apagar o CSS", "Nunca testar no celular"], certa: 0 },
-    { pergunta: "Qual atributo leva o link para outro endereço?", opcoes: ["href", "src", "alt", "class"], certa: 0 },
-    { pergunta: "Qual seletor CSS pega elementos pela classe?", opcoes: [".nome", "#nome", "nome", "*nome"], certa: 0 },
-    { pergunta: "O que é um site responsivo?", opcoes: ["Um site que se adapta a telas diferentes", "Um site que responde e-mails", "Um site sem imagens", "Um site só para computador"], certa: 0 },
-    { pergunta: "Qual tag usamos para um campo de texto em formulário?", opcoes: ["<input>", "<form>", "<label>", "<button>"], certa: 0 },
-    { pergunta: "Para que serve o <label> em um formulário?", opcoes: ["Dar nome ao campo (ajuda na acessibilidade)", "Enviar o formulário", "Deixar o campo vermelho", "Criar uma senha"], certa: 0 },
-    { pergunta: "O que o JavaScript adiciona a uma página?", opcoes: ["Comportamento e interatividade", "Só cores", "Só imagens", "Apenas o título da aba"], certa: 0 }
-];
-
-const QTD_QUESTOES = 15;
-const TEMPO_MINUTOS = 30;
 const SAIDAS_PERMITIDAS = 3;
-const NOTA_MINIMA = 7;
 
 // Embaralha uma lista (algoritmo de Fisher-Yates).
 function embaralhar(lista) {
@@ -43,32 +18,82 @@ function embaralhar(lista) {
     return copia;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function notaBR(numero) {
+    return Number(numero).toFixed(1).replace(".", ",");
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
     const telaInicio = document.getElementById("tela-inicio");
     const telaProva = document.getElementById("tela-prova");
     const telaResultado = document.getElementById("tela-resultado");
     const cronometro = document.getElementById("cronometro");
     const aviso = document.getElementById("aviso-saidas");
+    const bloqueio = document.getElementById("prova-bloqueio");
 
-    let questoes = [];        // questões sorteadas
-    let respostas = [];       // índice escolhido em cada questão (ou null)
-    let atual = 0;            // questão que está na tela
-    let segundos = TEMPO_MINUTOS * 60;
+    let tentativaId = null;
+    let questoes = [];        // [{ id, enunciado, opcoes: [{ texto, original }] }]
+    let respostas = [];       // posição escolhida na tela em cada questão (ou null)
+    let atual = 0;
+    let segundos = 0;
     let saidas = 0;
     let intervalo = null;
     let emAndamento = false;
 
-    // ---------- Monta a prova ----------
-    function montarProva() {
-        // Sorteia as questões e embaralha as alternativas de cada uma.
-        questoes = embaralhar(banco).slice(0, QTD_QUESTOES).map(q => {
-            const opcoes = q.opcoes.map((texto, indice) => ({ texto, correta: indice === q.certa }));
-            return { pergunta: q.pergunta, opcoes: embaralhar(opcoes) };
-        });
+    const eu = await Auth.exigir();
+    if (!eu) return;
 
+    const sb = Auth.sb;
+    const trilhaId = new URLSearchParams(location.search).get("t");
+    document.getElementById("prova-carregando").hidden = true;
+
+    function bloquear(texto) {
+        bloqueio.textContent = texto;
+        bloqueio.hidden = false;
+    }
+
+    // ---------- Regras da prova ----------
+    if (!trilhaId) return bloquear("Abra a prova pela página do curso.");
+
+    const { data: trilha } = await sb.from("trilhas").select("nome").eq("id", trilhaId).maybeSingle();
+    const { data: regras } = await sb.from("provas").select("*").eq("trilha_id", trilhaId).maybeSingle();
+    const { data: feitas } = await sb.from("tentativas").select("id").eq("user_id", eu.user_id).eq("trilha_id", trilhaId);
+    const { data: cert } = await sb.from("certificados").select("codigo").eq("user_id", eu.user_id).eq("trilha_id", trilhaId).maybeSingle();
+
+    if (!trilha) return bloquear("Curso não encontrado.");
+    document.getElementById("prova-titulo").textContent = "Prova final · " + trilha.nome;
+    document.getElementById("btn-voltar-inicio").href = "curso.html?t=" + trilhaId;
+    document.getElementById("link-voltar").href = "curso.html?t=" + trilhaId;
+
+    if (cert) return bloquear(`Você já foi aprovada nesta trilha. Seu certificado: ${cert.codigo}.`);
+    if (!regras || !regras.aberta) return bloquear("A prova desta trilha ainda não está aberta.");
+
+    const usadas = (feitas || []).length;
+    if (usadas >= regras.tentativas) {
+        return bloquear(`Você já usou as ${regras.tentativas} tentativas desta prova. Fale com a coordenação se precisar de ajuda.`);
+    }
+
+    document.getElementById("r-questoes").textContent = regras.num_questoes;
+    document.getElementById("r-tempo").textContent = regras.tempo_min;
+    document.getElementById("r-nota").textContent = notaBR(regras.nota_minima);
+    document.getElementById("r-tentativa").textContent = `${usadas + 1} de ${regras.tentativas}`;
+    document.getElementById("info-nota").textContent = "Nota mínima: " + notaBR(regras.nota_minima);
+    document.getElementById("info-tentativa").textContent = `Tentativa ${usadas + 1} de ${regras.tentativas}`;
+    document.getElementById("regras").hidden = false;
+    document.getElementById("btn-comecar").hidden = false;
+    segundos = regras.tempo_min * 60;
+
+    // ---------- Monta a prova ----------
+    function montarProva(dados) {
+        tentativaId = dados.tentativa;
+
+        // Embaralha as alternativas, guardando a posição original (é ela que o banco corrige)
+        questoes = embaralhar(dados.questoes).map(q => ({
+            id: q.id,
+            enunciado: q.enunciado,
+            opcoes: embaralhar(q.alternativas.map((texto, original) => ({ texto, original })))
+        }));
         respostas = questoes.map(() => null);
 
-        // Botões numerados do mapa de questões.
         const mapa = document.getElementById("mapa-questoes");
         mapa.innerHTML = "";
         questoes.forEach((q, i) => {
@@ -89,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById("contador-questao").textContent =
             `Questão ${indice + 1} de ${questoes.length} · as questões são sorteadas de um banco maior`;
-        document.getElementById("enunciado").textContent = q.pergunta;
+        document.getElementById("enunciado").textContent = q.enunciado;
 
         const area = document.getElementById("alternativas");
         area.innerHTML = "";
@@ -116,7 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
             area.appendChild(botao);
         });
 
-        // Atualiza o mapa (respondidas e atual).
         document.querySelectorAll("#mapa-questoes button").forEach((botao, i) => {
             botao.classList.toggle("is-answered", respostas[i] !== null);
             botao.setAttribute("aria-current", String(i === indice));
@@ -142,9 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
         intervalo = setInterval(() => {
             segundos--;
             atualizarCronometro();
-            if (segundos <= 0) {
-                finalizar("O tempo acabou.");
-            }
+            if (segundos <= 0) finalizar("O tempo acabou.");
         }, 1000);
     }
 
@@ -159,7 +181,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("btn-tela-cheia").addEventListener("click", pedirTelaCheia);
 
-    // Registra uma saída (trocou de aba ou saiu da tela cheia).
     function registrarSaida() {
         if (!emAndamento) return;
 
@@ -181,73 +202,90 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!document.fullscreenElement) registrarSaida();
     });
 
-    // Bloqueia copiar, colar e clique direito durante a prova.
     ["copy", "paste", "cut", "contextmenu"].forEach(tipo => {
         document.addEventListener(tipo, evento => {
             if (emAndamento) evento.preventDefault();
         });
     });
 
-    // ---------- Começar e finalizar ----------
-    document.getElementById("btn-comecar").addEventListener("click", () => {
+    // ---------- Começar ----------
+    document.getElementById("btn-comecar").addEventListener("click", async () => {
+        const botao = document.getElementById("btn-comecar");
+        botao.disabled = true;
+
+        const { data, error } = await sb.rpc("sortear_prova", { p_trilha: trilhaId });
+        if (error) {
+            botao.hidden = true;
+            return bloquear(error.message);
+        }
+
         pedirTelaCheia();
         telaInicio.hidden = true;
         telaProva.hidden = false;
         emAndamento = true;
-        montarProva();
+        montarProva(data);
         iniciarCronometro();
     });
 
-    function finalizar(motivo) {
+    // ---------- Finalizar: o banco corrige ----------
+    async function finalizar(motivo) {
         if (!emAndamento) return;
         emAndamento = false;
         clearInterval(intervalo);
 
-        if (document.fullscreenElement) {
-            document.exitFullscreen();
-        }
+        if (document.fullscreenElement) document.exitFullscreen();
 
-        // Calcula a nota de 0 a 10.
-        let acertos = 0;
+        // { "id da questão": posição original escolhida }
+        const enviadas = {};
         questoes.forEach((q, i) => {
-            if (respostas[i] !== null && q.opcoes[respostas[i]].correta) {
-                acertos++;
-            }
+            if (respostas[i] !== null) enviadas[q.id] = q.opcoes[respostas[i]].original;
         });
-        const nota = (acertos / questoes.length) * 10;
-        const notaTexto = nota.toFixed(1).replace(".", ",");
-        const aprovada = nota >= NOTA_MINIMA;
 
         telaProva.hidden = true;
         telaResultado.hidden = false;
+        document.getElementById("resultado-titulo").textContent = "Corrigindo...";
 
+        const { data, error } = await sb.rpc("entregar_prova", {
+            p_tentativa: tentativaId,
+            p_respostas: enviadas,
+            p_saidas: saidas
+        });
+
+        if (error) {
+            document.getElementById("resultado-titulo").textContent = "Não consegui entregar a prova";
+            document.getElementById("resultado-texto").textContent =
+                "Verifique sua internet e fale com a coordenação (womantech.fci@gmail.com). " + error.message;
+            telaResultado.focus();
+            return;
+        }
+
+        const restantes = regras.tentativas - usadas - 1;
         document.getElementById("resultado-titulo").textContent =
-            aprovada ? "Parabéns, você foi aprovada!" : "Ainda não foi dessa vez";
+            data.aprovada ? "Parabéns, você foi aprovada!" : "Ainda não foi dessa vez";
 
         document.getElementById("resultado-texto").textContent =
             (motivo ? motivo + " " : "") +
-            `Você acertou ${acertos} de ${questoes.length} questões. Nota: ${notaTexto} (mínima: 7,0). ` +
-            (aprovada
-                ? "Seu certificado será gerado em PDF com um código de verificação."
-                : "Você ainda tem 1 tentativa. Revise as aulas antes de tentar de novo.");
+            `Você acertou ${data.acertos} de ${data.total} questões. Nota: ${notaBR(data.nota)} (mínima: ${notaBR(data.nota_minima)}). ` +
+            (data.aprovada
+                ? `Seu certificado já está pronto. Código de verificação: ${data.codigo}.`
+                : restantes > 0
+                    ? `Você ainda tem ${restantes} tentativa(s). Revise as aulas antes de tentar de novo.`
+                    : "Você usou todas as tentativas. Fale com a coordenação se precisar de ajuda.");
 
-        document.getElementById("link-certificado").hidden = !aprovada;
+        document.getElementById("link-certificado").hidden = !data.aprovada;
         telaResultado.focus();
     }
 
     document.getElementById("btn-finalizar").addEventListener("click", () => {
         const emBranco = respostas.filter(r => r === null).length;
+        const botao = document.getElementById("btn-finalizar");
 
-        if (emBranco > 0) {
+        if (emBranco > 0 && !botao.dataset.confirmar) {
             aviso.textContent =
                 `Você deixou ${emBranco} questão(ões) em branco. ` +
                 "Clique em Finalizar de novo para entregar mesmo assim.";
-
-            // Segundo clique entrega de verdade.
-            if (!document.getElementById("btn-finalizar").dataset.confirmar) {
-                document.getElementById("btn-finalizar").dataset.confirmar = "1";
-                return;
-            }
+            botao.dataset.confirmar = "1";
+            return;
         }
 
         finalizar("");

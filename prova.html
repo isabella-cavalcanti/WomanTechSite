@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <meta name="robots" content="noindex">
     <title>Prova final | WomanTech</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,8 +16,11 @@
     <link rel="stylesheet" href="css/certificado.css">
     <link rel="stylesheet" href="css/prova.css">
     <script src="js/acessibilidade.js"></script>
-    <script src="js/script.js" defer></script>
-    <script src="js/prova.js" defer></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/prova.js?v=2" defer></script>
 </head>
 
 <body class="exam-page">
@@ -26,9 +29,9 @@
             <img class="site-logo__img" src="assets/icones/logo-womantech-branco.png" alt="" width="40" height="40">
             <span>WomanTech</span>
         </a>
-        <p class="exam-title">Prova final · Criando sites — Iniciante</p>
+        <p class="exam-title" id="prova-titulo">Prova final</p>
         <div class="exam-tools">
-            <span class="exam-timer" id="cronometro" role="timer" aria-label="Tempo restante">30:00</span>
+            <span class="exam-timer" id="cronometro" role="timer" aria-label="Tempo restante">--:--</span>
             <button class="button button--small exam-full" type="button" id="btn-tela-cheia">Tela cheia</button>
         </div>
     </header>
@@ -37,15 +40,19 @@
         <!-- TELA INICIAL -->
         <section class="wt-card exam-start" id="tela-inicio">
             <h1>Antes de começar</h1>
-            <ul class="exam-rules">
-                <li>São <strong>15 questões</strong> sorteadas de um banco maior.</li>
-                <li>Você tem <strong>30 minutos</strong>. O cronômetro não para.</li>
-                <li>Nota mínima para passar: <strong>7,0</strong>. Tentativa <strong>1 de 2</strong>.</li>
+            <p id="prova-carregando">Carregando as regras da prova...</p>
+            <ul class="exam-rules" id="regras" hidden>
+                <li>São <strong id="r-questoes"></strong> questões sorteadas de um banco maior.</li>
+                <li>Você tem <strong id="r-tempo"></strong> minutos. O cronômetro não para.</li>
+                <li>Nota mínima para passar: <strong id="r-nota"></strong>. Esta é a tentativa <strong id="r-tentativa"></strong>.</li>
+                <li>Ao clicar em Começar, a tentativa já conta (mesmo se você fechar a página).</li>
                 <li>A prova fica em <strong>tela cheia</strong>. Se você sair da tela cheia ou trocar de aba, a saída
                     é registrada. Na 3ª saída a prova é encerrada.</li>
                 <li>Copiar, colar e clique direito ficam desativados.</li>
             </ul>
-            <button class="button button--primary" type="button" id="btn-comecar">Começar prova</button>
+            <p class="exam-bloqueio" id="prova-bloqueio" hidden></p>
+            <button class="button button--primary" type="button" id="btn-comecar" hidden>Começar prova</button>
+            <a class="button button--outline" href="cursos.html" id="btn-voltar-inicio">Voltar aos cursos</a>
         </section>
 
         <!-- PROVA -->
@@ -67,8 +74,8 @@
                 <h2>Questões</h2>
                 <div class="exam-map" id="mapa-questoes"></div>
                 <ul class="exam-info">
-                    <li>Nota mínima: 7,0</li>
-                    <li>Tentativa 1 de 2</li>
+                    <li id="info-nota"></li>
+                    <li id="info-tentativa"></li>
                     <li>Ordem das alternativas embaralhada</li>
                     <li>Registro de saídas da aba</li>
                 </ul>
@@ -82,9 +89,8 @@
             <h1 id="resultado-titulo"></h1>
             <p id="resultado-texto"></p>
             <div class="button-group button-group--left">
-                <a class="button button--primary" href="certificado.html" id="link-certificado" hidden>Verificar
-                    meu certificado</a>
-                <a class="button button--outline" href="cursos.html">Voltar aos cursos</a>
+                <a class="button button--primary" href="certificados.html" id="link-certificado" hidden>Ver meu certificado</a>
+                <a class="button button--outline" href="cursos.html" id="link-voltar">Voltar aos cursos</a>
             </div>
         </section>
     </main>

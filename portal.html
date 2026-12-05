@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Portal das integrantes | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/portal.js" defer></script>
+    <script src="js/portal-avisos.js" defer></script>
+    <script src="js/portal-tarefas.js" defer></script>
+    <script src="js/portal-horas.js" defer></script>
+    <script src="js/portal-acervo.js" defer></script>
+</head>
+
+<body>
+    <div id="header"></div>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb"><a href="area.html">Minha área</a> / Portal das integrantes</p>
+                <h1>Portal das integrantes</h1>
+                <p id="portal-sub">Avisos, tarefas, horas e materiais do projeto.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <p id="portal-carregando">Carregando...</p>
+
+                <div id="portal" hidden>
+                    <!-- Abas -->
+                    <nav class="portal-abas" aria-label="Seções do portal">
+                        <button type="button" data-aba="avisos">Avisos</button>
+                        <button type="button" data-aba="tarefas">Tarefas e entregas</button>
+                        <button type="button" data-aba="horas">Horas</button>
+                        <button type="button" data-aba="acervo">Acervo</button>
+                        <button type="button" data-aba="grupo" data-so-lider hidden>Meu grupo</button>
+                    </nav>
+
+                    <!-- Escolha do grupo (só aparece para admin, que não é de um grupo só) -->
+                    <div class="portal-grupo" id="portal-grupo-escolha" hidden>
+                        <label for="portal-grupo">Ver o grupo</label>
+                        <select class="wt-input" id="portal-grupo"></select>
+                    </div>
+
+                    <!-- ================= AVISOS ================= -->
+                    <section class="portal-aba" id="aba-avisos" hidden>
+                        <h2 class="visually-hidden">Avisos</h2>
+                        <form class="wt-card portal-form" id="form-aviso" hidden novalidate>
+                            <h3>Novo aviso</h3>
+                            <label for="aviso-titulo">Título</label>
+                            <input class="wt-input" id="aviso-titulo" maxlength="120" aria-describedby="aviso-titulo-erro">
+                            <p class="field-error" id="aviso-titulo-erro" hidden></p>
+                            <label for="aviso-texto">Mensagem</label>
+                            <textarea class="wt-input" id="aviso-texto" rows="3" maxlength="3000" aria-describedby="aviso-texto-erro"></textarea>
+                            <p class="field-error" id="aviso-texto-erro" hidden></p>
+                            <label for="aviso-para">Para quem</label>
+                            <select class="wt-input" id="aviso-para"></select>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Publicar aviso</button></div>
+                        </form>
+                        <div id="lista-avisos" class="portal-lista" aria-live="polite"></div>
+                    </section>
+
+                    <!-- ================= TAREFAS ================= -->
+                    <section class="portal-aba" id="aba-tarefas" hidden>
+                        <h2 class="visually-hidden">Tarefas e entregas</h2>
+                        <form class="wt-card portal-form" id="form-tarefa" hidden novalidate>
+                            <h3>Nova tarefa para o grupo</h3>
+                            <label for="tarefa-titulo">Título</label>
+                            <input class="wt-input" id="tarefa-titulo" maxlength="120" aria-describedby="tarefa-titulo-erro">
+                            <p class="field-error" id="tarefa-titulo-erro" hidden></p>
+                            <label for="tarefa-descricao">O que precisa ser feito</label>
+                            <textarea class="wt-input" id="tarefa-descricao" rows="3" maxlength="2000"></textarea>
+                            <label for="tarefa-prazo">Prazo</label>
+                            <input class="wt-input" id="tarefa-prazo" type="date" aria-describedby="tarefa-prazo-erro">
+                            <p class="field-error" id="tarefa-prazo-erro" hidden></p>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Criar tarefa</button></div>
+                        </form>
+                        <div id="lista-tarefas" class="portal-lista" aria-live="polite"></div>
+                    </section>
+
+                    <!-- ================= HORAS ================= -->
+                    <section class="portal-aba" id="aba-horas" hidden>
+                        <h2 class="visually-hidden">Horas de extensão</h2>
+                        <div class="wt-card horas-resumo" id="horas-resumo"></div>
+
+                        <form class="wt-card portal-form" id="form-horas" hidden novalidate>
+                            <h3>Registrar horas</h3>
+                            <label for="horas-pessoa">Integrante</label>
+                            <select class="wt-input" id="horas-pessoa" aria-describedby="horas-pessoa-erro"></select>
+                            <p class="field-error" id="horas-pessoa-erro" hidden></p>
+                            <div class="form-row">
+                                <div><label for="horas-data">Data</label>
+                                    <input class="wt-input" id="horas-data" type="date" aria-describedby="horas-data-erro">
+                                    <p class="field-error" id="horas-data-erro" hidden></p></div>
+                                <div><label for="horas-qtd">Horas</label>
+                                    <input class="wt-input" id="horas-qtd" type="number" min="0.5" max="24" step="0.5" aria-describedby="horas-qtd-erro">
+                                    <p class="field-error" id="horas-qtd-erro" hidden></p></div>
+                            </div>
+                            <label for="horas-atividade">Atividade</label>
+                            <input class="wt-input" id="horas-atividade" maxlength="160" placeholder="Ex.: Oficina na escola X" aria-describedby="horas-atividade-erro">
+                            <p class="field-error" id="horas-atividade-erro" hidden></p>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Registrar</button></div>
+                            <div class="form-status" id="horas-status" role="status" aria-live="polite" hidden></div>
+                        </form>
+
+                        <div class="wt-card">
+                            <h3 id="horas-lista-titulo">Registros</h3>
+                            <div class="table-wrap">
+                                <table class="portal-tabela">
+                                    <thead id="horas-cabeca"></thead>
+                                    <tbody id="horas-corpo"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ================= ACERVO ================= -->
+                    <section class="portal-aba" id="aba-acervo" hidden>
+                        <h2 class="visually-hidden">Acervo</h2>
+                        <div class="portal-filtros">
+                            <label class="visually-hidden" for="acervo-busca">Buscar no acervo</label>
+                            <input class="wt-input" id="acervo-busca" type="search" placeholder="Buscar no acervo">
+                            <label class="visually-hidden" for="acervo-tipo">Tipo</label>
+                            <select class="wt-input" id="acervo-tipo">
+                                <option value="">Todos os tipos</option>
+                                <option value="slides">Slides</option>
+                                <option value="ebook">E-book</option>
+                                <option value="video">Vídeo</option>
+                                <option value="documento">Documento</option>
+                                <option value="imagem">Imagem</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                            <button class="button button--primary" type="button" id="btn-novo-acervo">+ Adicionar</button>
+                        </div>
+
+                        <form class="wt-card portal-form" id="form-acervo" hidden novalidate>
+                            <h3>Adicionar ao acervo</h3>
+                            <p class="admin-small">Suba o arquivo no Drive do projeto e cole o link aqui (o site não guarda arquivos).</p>
+                            <label for="acervo-titulo">Título</label>
+                            <input class="wt-input" id="acervo-titulo" maxlength="140" aria-describedby="acervo-titulo-erro">
+                            <p class="field-error" id="acervo-titulo-erro" hidden></p>
+                            <div class="form-row">
+                                <div><label for="acervo-novo-tipo">Tipo</label>
+                                    <select class="wt-input" id="acervo-novo-tipo">
+                                        <option value="slides">Slides</option><option value="ebook">E-book</option>
+                                        <option value="video">Vídeo</option><option value="documento">Documento</option>
+                                        <option value="imagem">Imagem</option><option value="outro">Outro</option>
+                                    </select></div>
+                                <div><label for="acervo-semestre">Semestre</label>
+                                    <input class="wt-input" id="acervo-semestre" placeholder="2026/2" aria-describedby="acervo-semestre-erro">
+                                    <p class="field-error" id="acervo-semestre-erro" hidden></p></div>
+                            </div>
+                            <label for="acervo-link">Link</label>
+                            <input class="wt-input" id="acervo-link" type="url" placeholder="https://drive.google.com/..." aria-describedby="acervo-link-erro">
+                            <p class="field-error" id="acervo-link-erro" hidden></p>
+                            <label for="acervo-descricao">Descrição (opcional)</label>
+                            <textarea class="wt-input" id="acervo-descricao" rows="2" maxlength="600"></textarea>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Salvar</button></div>
+                        </form>
+
+                        <div id="lista-acervo" class="acervo-grade" aria-live="polite"></div>
+                    </section>
+
+                    <!-- ================= MEU GRUPO (líder) ================= -->
+                    <section class="portal-aba" id="aba-grupo" hidden>
+                        <h2 class="visually-hidden">Meu grupo</h2>
+                        <div class="wt-card">
+                            <h3 id="grupo-titulo">Meu grupo</h3>
+                            <p class="admin-small">Entregas e horas de cada integrante no semestre. Use esta tabela para o relatório semanal.</p>
+                            <div class="table-wrap">
+                                <table class="portal-tabela">
+                                    <thead><tr><th>Integrante</th><th>Entregas</th><th>Horas</th><th>Situação</th></tr></thead>
+                                    <tbody id="grupo-corpo"></tbody>
+                                </table>
+                            </div>
+                            <div class="form-actions">
+                                <button class="button button--outline" type="button" id="btn-copiar-relatorio">Copiar relatório da semana</button>
+                            </div>
+                            <p class="form-status" id="grupo-status" role="status" aria-live="polite" hidden></p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>

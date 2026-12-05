@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Publicar projetos e eventos | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/publicar-projetos.js" defer></script>
+</head>
+
+<body>
+    <div id="header"></div>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb"><a href="area.html">Minha área</a> / Publicar projetos e eventos</p>
+                <h1>Publicar projetos e eventos</h1>
+                <p>O que for publicado aqui aparece na página Projetos &amp; Eventos.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container" id="pub-conteudo" hidden>
+                <form class="wt-card portal-form" id="form-projeto" novalidate>
+                    <h3 id="form-projeto-titulo">Novo registro</h3>
+
+                    <label for="proj-titulo">Título</label>
+                    <input class="wt-input" id="proj-titulo" maxlength="150" placeholder="Ex.: Oficina de sites na escola X" aria-describedby="proj-titulo-erro">
+                    <p class="field-error" id="proj-titulo-erro" hidden></p>
+
+                    <div class="form-row">
+                        <div><label for="proj-semestre">Semestre</label>
+                            <input class="wt-input" id="proj-semestre" placeholder="2026/2" aria-describedby="proj-semestre-erro">
+                            <p class="field-error" id="proj-semestre-erro" hidden></p></div>
+                        <div><label for="proj-tipo">Tipo</label>
+                            <select class="wt-input" id="proj-tipo">
+                                <option value="oficina">Oficina</option>
+                                <option value="evento">Evento</option>
+                                <option value="visita">Visita técnica</option>
+                                <option value="material">Material educativo</option>
+                            </select></div>
+                    </div>
+
+                    <label for="proj-descricao">Descrição</label>
+                    <textarea class="wt-input" id="proj-descricao" rows="3" maxlength="2000" aria-describedby="proj-descricao-erro"></textarea>
+                    <p class="field-error" id="proj-descricao-erro" hidden></p>
+
+                    <label for="proj-link">Link para saber mais (opcional)</label>
+                    <input class="wt-input" id="proj-link" type="url" placeholder="https://instagram.com/p/..." aria-describedby="proj-link-erro">
+                    <p class="field-error" id="proj-link-erro" hidden></p>
+
+                    <label for="proj-foto">Foto de capa (opcional, JPG ou PNG até 3 MB)</label>
+                    <input class="wt-input" id="proj-foto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="proj-foto-erro proj-foto-dica">
+                    <p class="admin-small" id="proj-foto-dica">Só use fotos com autorização de quem aparece. Para menores de idade, é preciso autorização do responsável.</p>
+                    <p class="field-error" id="proj-foto-erro" hidden></p>
+
+                    <div class="form-actions">
+                        <button class="button button--outline" type="button" id="proj-cancelar" hidden>Cancelar edição</button>
+                        <button class="button button--primary" type="submit" id="proj-salvar">Publicar</button>
+                    </div>
+                    <div class="form-status" id="proj-status" role="status" aria-live="polite" hidden></div>
+                </form>
+
+                <h2 class="pub-titulo">Publicados pelo site</h2>
+                <div class="portal-lista" id="lista-projetos" aria-live="polite"></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>

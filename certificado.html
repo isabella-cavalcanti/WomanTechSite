@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <meta name="description" content="Confira se um certificado do WomanTech é verdadeiro pelo código de verificação.">
     <title>Verificar certificado | WomanTech</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,11 @@
     <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/certificado.css">
     <script src="js/acessibilidade.js"></script>
-    <script src="js/script.js" defer></script>
-    <script src="js/certificado.js?v=2" defer></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/certificado.js?v=3" defer></script>
 </head>
 
 <body>
@@ -35,11 +38,11 @@
                 <form class="wt-card cert-form" id="cert-form" novalidate>
                     <label for="cert-codigo">Código de verificação</label>
                     <div class="cert-row">
-                        <input class="wt-input" id="cert-codigo" type="text" placeholder="WT-2026-XXX-XXXX"
+                        <input class="wt-input" id="cert-codigo" type="text" placeholder="WT-2026-XXXX-XXXX"
                             autocomplete="off" aria-describedby="cert-codigo-dica cert-codigo-erro">
                         <button class="button button--primary" type="submit">Verificar</button>
                     </div>
-                    <p class="field-hint" id="cert-codigo-dica">Exemplo de formato: WT-2026-CS1-A4F7</p>
+                    <p class="field-hint" id="cert-codigo-dica">Exemplo de formato: WT-2026-3B7F-A41C</p>
                     <p class="field-error" id="cert-codigo-erro" hidden></p>
 
                     <!-- Resultado: código válido -->

@@ -14,7 +14,11 @@
     <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/cursos.css?v=2">
     <script src="js/acessibilidade.js"></script>
-    <script src="js/script.js" defer></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/cursos.js" defer></script>
 </head>
 
 <body>
@@ -33,9 +37,11 @@
         </section>
         <section class="section courses-section">
             <div class="container">
-                <!-- Ainda não há cursos publicados. Quando a coordenação postar as trilhas,
-                     elas aparecem aqui (ver Painel da coordenação › Postar aula). -->
-                <div class="courses-empty">
+                <!-- As trilhas com aulas publicadas aparecem aqui (js/cursos.js).
+                     Sem nenhuma, fica a mensagem "Os cursos estão sendo preparados". -->
+                <div class="course-grid" id="lista-cursos" hidden></div>
+
+                <div class="courses-empty" id="cursos-vazio">
                     <span class="courses-empty__icon" aria-hidden="true">◷</span>
                     <h2>Os cursos estão sendo preparados</h2>
                     <p>As alunas do WomanTech estão montando as primeiras trilhas. Cada uma vai ter níveis

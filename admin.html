@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça a história e os objetivos do WomanTech.">
+    <meta name="robots" content="noindex">
     <title>Painel da coordenação | WomanTech</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,16 +14,19 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/certificado.css">
-    <link rel="stylesheet" href="css/admin.css?v=3">
+    <link rel="stylesheet" href="css/admin.css?v=4">
     <script src="js/acessibilidade.js"></script>
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/script.js" defer></script>
-    <script src="js/admin.js?v=2" defer></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/admin.js?v=3" defer></script>
     <script src="js/admin-usuarios.js?v=2" defer></script>
     <script src="js/admin-aulas.js" defer></script>
+    <script src="js/admin-prova.js" defer></script>
+    <script src="js/admin-vagas.js" defer></script>
+    <script src="js/admin-estatisticas.js" defer></script>
 </head>
 
 <body class="admin-page">
@@ -36,11 +39,12 @@
             </a>
 
             <nav class="admin-nav" aria-label="Menu do painel">
-                <button type="button" data-view="estatisticas" class="is-active" aria-current="page">▥ Estatísticas</button>
-                <button type="button" data-view="postar">▶ Postar aula</button>
-                <button type="button" data-view="prova">☰ Montar prova</button>
-                <button type="button" data-view="usuarios" data-so-admin>♙ Usuários</button>
-                <button type="button" data-view="importar" data-so-admin>⇪ Importar integrantes</button>
+                <button type="button" data-view="estatisticas" data-precisa="admin" class="is-active" aria-current="page">▥ Estatísticas</button>
+                <button type="button" data-view="postar" data-precisa="postar_aulas">▶ Postar aula</button>
+                <button type="button" data-view="prova" data-precisa="postar_aulas">☰ Montar prova</button>
+                <button type="button" data-view="vagas" data-precisa="aprovar_vagas">✦ Vagas</button>
+                <button type="button" data-view="usuarios" data-precisa="admin">♙ Usuários</button>
+                <button type="button" data-view="importar" data-precisa="admin">⇪ Importar integrantes</button>
             </nav>
 
             <div class="admin-sidebar__bottom">
@@ -61,15 +65,22 @@
                 <h1>Estatísticas dos cursos</h1>
                 <p class="admin-sub">Quantas alunas se inscreveram e quantas concluíram cada trilha.</p>
 
-                <div class="wt-card admin-embreve">
-                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
-                    <h2>Em breve</h2>
-                    <p>Os números aparecem aqui quando os primeiros cursos forem publicados e as alunas começarem a se inscrever.</p>
-                    <ul>
-                        <li>Total de alunas inscritas e concluintes</li>
-                        <li>Taxa de conclusão de cada trilha</li>
-                        <li>Tudo calculado direto do banco, sem digitar nada</li>
-                    </ul>
+                <div class="stat-grid">
+                    <div class="wt-card stat-card"><span class="stat-icon" aria-hidden="true">♙</span><strong id="st-contas">–</strong><span>Contas no site</span></div>
+                    <div class="wt-card stat-card"><span class="stat-icon" aria-hidden="true">▶</span><strong id="st-inscritas">–</strong><span>Alunas fazendo cursos</span></div>
+                    <div class="wt-card stat-card"><span class="stat-icon" aria-hidden="true">✓</span><strong id="st-certificados">–</strong><span>Certificados emitidos</span></div>
+                    <div class="wt-card stat-card"><span class="stat-icon" aria-hidden="true">✦</span><strong id="st-vagas">–</strong><span>Vagas esperando aprovação</span></div>
+                </div>
+
+                <div class="wt-card">
+                    <h2 class="admin-card-title">Por trilha</h2>
+                    <p class="admin-small" id="st-vazio">Carregando...</p>
+                    <div class="table-wrap">
+                        <table class="stats-table" id="st-tabela" hidden>
+                            <thead><tr><th>Trilha</th><th>Começaram</th><th>Concluíram</th><th>Taxa de conclusão</th></tr></thead>
+                            <tbody id="st-corpo"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -148,15 +159,127 @@
                 <h1>Montar prova</h1>
                 <p class="admin-sub">Defina as regras da prova final e cadastre questões no banco.</p>
 
-                <div class="wt-card admin-embreve">
-                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
-                    <h2>Em breve</h2>
-                    <p>Esta tela será liberada junto com a criação das trilhas no banco (próxima fase do site).</p>
-                    <ul>
-                        <li>Número de questões, tempo, tentativas e nota mínima</li>
-                        <li>Banco de questões com sorteio e alternativas embaralhadas</li>
-                        <li>Tela cheia e registro de saídas da aba durante a prova</li>
-                    </ul>
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-regras" novalidate>
+                        <label for="prova-trilha">Trilha</label>
+                        <select class="wt-input" id="prova-trilha"><option value="">Carregando...</option></select>
+
+                        <div class="form-row">
+                            <div><label for="prova-num">Questões por prova</label>
+                                <input class="wt-input" id="prova-num" type="number" min="1" max="50" value="10"></div>
+                            <div><label for="prova-tempo">Tempo (minutos)</label>
+                                <input class="wt-input" id="prova-tempo" type="number" min="5" max="180" value="30"></div>
+                        </div>
+                        <div class="form-row">
+                            <div><label for="prova-tentativas">Tentativas</label>
+                                <input class="wt-input" id="prova-tentativas" type="number" min="1" max="10" value="2"></div>
+                            <div><label for="prova-nota">Nota mínima (0 a 10)</label>
+                                <input class="wt-input" id="prova-nota" type="number" min="0" max="10" step="0.5" value="7"></div>
+                        </div>
+                        <label for="prova-horas">Carga horária do certificado (horas)</label>
+                        <input class="wt-input" id="prova-horas" type="number" min="1" max="200" value="10">
+
+                        <label class="check-inline"><input type="checkbox" id="prova-aberta"> Prova aberta para as alunas</label>
+                        <p class="admin-small" id="prova-aviso-questoes"></p>
+
+                        <div class="form-actions">
+                            <button class="button button--primary" type="submit">Salvar regras</button>
+                        </div>
+                        <div class="form-status" id="prova-status" role="status" aria-live="polite" hidden></div>
+                    </form>
+
+                    <div class="wt-card">
+                        <form class="new-question" id="form-questao" novalidate>
+                            <h3>Nova questão</h3>
+                            <label for="q-enunciado">Enunciado</label>
+                            <textarea class="wt-input" id="q-enunciado" rows="2" maxlength="600" aria-describedby="q-enunciado-erro"></textarea>
+                            <p class="field-error" id="q-enunciado-erro" hidden></p>
+                            <fieldset class="alt-fieldset">
+                                <legend>Alternativas (marque a certa)</legend>
+                                <div class="alt-line"><input type="radio" name="q-certa" value="0" checked aria-label="Alternativa A é a certa"><input class="wt-input" id="q-alt-0" placeholder="Alternativa A" aria-label="Alternativa A"></div>
+                                <div class="alt-line"><input type="radio" name="q-certa" value="1" aria-label="Alternativa B é a certa"><input class="wt-input" id="q-alt-1" placeholder="Alternativa B" aria-label="Alternativa B"></div>
+                                <div class="alt-line"><input type="radio" name="q-certa" value="2" aria-label="Alternativa C é a certa"><input class="wt-input" id="q-alt-2" placeholder="Alternativa C" aria-label="Alternativa C"></div>
+                                <div class="alt-line"><input type="radio" name="q-certa" value="3" aria-label="Alternativa D é a certa"><input class="wt-input" id="q-alt-3" placeholder="Alternativa D" aria-label="Alternativa D"></div>
+                            </fieldset>
+                            <p class="field-error" id="q-alt-0-erro" hidden></p>
+                            <button class="button button--primary" type="submit">Adicionar questão</button>
+                        </form>
+                        <h2 class="admin-card-title">Banco de questões</h2>
+                        <p class="admin-small" id="q-resumo">Escolha uma trilha.</p>
+                        <ol class="question-bank" id="lista-questoes"></ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VAGAS ================= -->
+            <section class="admin-view" id="view-vagas" hidden>
+                <h1>Vagas</h1>
+                <p class="admin-sub">Cadastre vagas e aprove as que vão para o Portal de carreira. Só vagas aprovadas e dentro do prazo aparecem no site.</p>
+
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-vaga" novalidate>
+                        <label for="vaga-titulo">Cargo</label>
+                        <input class="wt-input" id="vaga-titulo" maxlength="120" placeholder="Ex.: Estágio em Dados" aria-describedby="vaga-titulo-erro">
+                        <p class="field-error" id="vaga-titulo-erro" hidden></p>
+
+                        <label for="vaga-empresa">Empresa</label>
+                        <input class="wt-input" id="vaga-empresa" maxlength="80" aria-describedby="vaga-empresa-erro">
+                        <p class="field-error" id="vaga-empresa-erro" hidden></p>
+
+                        <div class="form-row">
+                            <div><label for="vaga-nivel">Nível</label>
+                                <select class="wt-input" id="vaga-nivel">
+                                    <option value="aprendiz">Aprendiz</option><option value="estagio" selected>Estágio</option>
+                                    <option value="junior">Júnior</option><option value="pleno">Pleno</option><option value="senior">Sênior</option>
+                                </select></div>
+                            <div><label for="vaga-area">Área</label>
+                                <select class="wt-input" id="vaga-area">
+                                    <option value="dev">Dev</option><option value="dados">Dados</option><option value="infra">Infra</option>
+                                    <option value="seguranca">Segurança</option><option value="ux">UX</option>
+                                    <option value="produto">Produto</option><option value="suporte">Suporte</option>
+                                </select></div>
+                        </div>
+                        <div class="form-row">
+                            <div><label for="vaga-modalidade">Modalidade</label>
+                                <select class="wt-input" id="vaga-modalidade">
+                                    <option value="remoto">Remoto</option><option value="hibrido">Híbrido</option><option value="presencial">Presencial</option>
+                                </select></div>
+                            <div><label for="vaga-local">Cidade</label>
+                                <input class="wt-input" id="vaga-local" maxlength="80" placeholder="Ex.: São Paulo"></div>
+                        </div>
+
+                        <label for="vaga-link">Link oficial da candidatura</label>
+                        <input class="wt-input" id="vaga-link" type="url" placeholder="https://..." aria-describedby="vaga-link-erro">
+                        <p class="field-error" id="vaga-link-erro" hidden></p>
+
+                        <label for="vaga-prazo">Inscrições até</label>
+                        <input class="wt-input" id="vaga-prazo" type="date" aria-describedby="vaga-prazo-erro">
+                        <p class="field-error" id="vaga-prazo-erro" hidden></p>
+
+                        <label for="vaga-descricao">Resumo (opcional)</label>
+                        <textarea class="wt-input" id="vaga-descricao" rows="3" maxlength="1500" placeholder="Requisitos e o que a vaga oferece"></textarea>
+
+                        <label class="check-inline"><input type="checkbox" id="vaga-afirmativa"> Vaga afirmativa (para mulheres)</label>
+
+                        <div class="form-actions">
+                            <button class="button button--outline" type="button" id="vaga-pendente">Salvar para revisar</button>
+                            <button class="button button--primary" type="submit">Publicar no portal</button>
+                        </div>
+                        <div class="form-status" id="vaga-status" role="status" aria-live="polite" hidden></div>
+                    </form>
+
+                    <div class="wt-card">
+                        <div class="admin-filtros">
+                            <label for="vaga-filtro" class="visually-hidden">Mostrar vagas</label>
+                            <select class="wt-input" id="vaga-filtro">
+                                <option value="pendente">Esperando aprovação</option>
+                                <option value="aprovada">Aprovadas</option>
+                                <option value="descartada">Descartadas</option>
+                            </select>
+                        </div>
+                        <p class="admin-small" id="vagas-resumo" aria-live="polite"></p>
+                        <ul class="vaga-admin-lista" id="lista-vagas"></ul>
+                    </div>
                 </div>
             </section>
 

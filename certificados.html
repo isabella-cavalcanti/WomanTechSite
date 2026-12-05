@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Meus certificados | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <link rel="stylesheet" href="css/certificados.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/certificados.js" defer></script>
+</head>
+
+<body>
+    <div id="header"></div>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb"><a href="area.html">Minha área</a> / Meus certificados</p>
+                <h1>Meus certificados</h1>
+                <p>Certificados das trilhas em que você foi aprovada. Para salvar em PDF, abra o certificado e escolha
+                    "Salvar como PDF" na janela de impressão.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="portal-lista" id="lista-certificados" aria-live="polite"><p>Carregando...</p></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer"></div>
+
+    <!-- Certificado para imprimir (aparece só na impressão) -->
+    <div class="cert-impressao" id="cert-impressao" aria-hidden="true">
+        <img src="assets/icones/logo-womantech.png" alt="" class="cert-impressao__logo">
+        <p class="cert-impressao__sobre">Certificado de conclusão</p>
+        <p>Certificamos que</p>
+        <p class="cert-impressao__nome" id="imp-nome"></p>
+        <p>concluiu a trilha <b id="imp-trilha"></b> do projeto de extensão WomanTech,<br>
+            com carga horária de <b id="imp-horas"></b> horas, em <span id="imp-data"></span>.</p>
+        <p class="cert-impressao__assinatura">Coordenação WomanTech · Faculdade de Computação e Informática</p>
+        <p class="cert-impressao__codigo">Código de verificação: <b id="imp-codigo"></b><br>
+            Confira em <span id="imp-link"></span></p>
+    </div>
+</body>
+
+</html>

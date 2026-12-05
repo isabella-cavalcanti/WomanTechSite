@@ -1,0 +1,106 @@
+/* MEUS CERTIFICADOS */
+.cert-item {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 14px
+}
+
+.cert-item h2 {
+    margin: 0 0 4px;
+    color: var(--heading);
+    font-size: 1.1rem
+}
+
+.cert-item p {
+    margin: 0
+}
+
+.cert-item__selo {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--success);
+    font-size: 1.4rem;
+    font-weight: 800
+}
+
+@media (max-width: 600px) {
+    .cert-item {
+        grid-template-columns: 48px 1fr
+    }
+
+    .cert-item button {
+        grid-column: 1 / -1
+    }
+}
+
+/* Modelo do certificado: escondido na tela, aparece só ao imprimir */
+.cert-impressao {
+    display: none
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm
+    }
+
+    body > *:not(.cert-impressao) {
+        display: none !important
+    }
+
+    .cert-impressao {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 180mm;
+        padding: 14mm;
+        border: 3px solid #642951;
+        border-radius: 8px;
+        color: #2b1a28;
+        font-family: "PT Sans", Arial, sans-serif;
+        font-size: 15pt;
+        text-align: center
+    }
+
+    .cert-impressao p {
+        margin: 6px 0
+    }
+
+    .cert-impressao__logo {
+        width: 90px;
+        margin-bottom: 8px
+    }
+
+    .cert-impressao__sobre {
+        color: #642951;
+        font-family: "Raleway", Arial, sans-serif;
+        font-size: 26pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px
+    }
+
+    .cert-impressao__nome {
+        color: #642951;
+        font-family: "Raleway", Arial, sans-serif;
+        font-size: 30pt;
+        font-weight: 800
+    }
+
+    .cert-impressao__assinatura {
+        margin-top: 24px !important;
+        padding-top: 6px;
+        border-top: 1px solid #2b1a28
+    }
+
+    .cert-impressao__codigo {
+        font-size: 10pt;
+        color: #555
+    }
+}

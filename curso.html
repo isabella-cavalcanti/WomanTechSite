@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso | WomanTech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+    <link rel="stylesheet" href="css/certificado.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <link rel="stylesheet" href="css/curso.css">
+    <script src="js/acessibilidade.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/curso.js" defer></script>
+</head>
+
+<body>
+    <div id="header"></div>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <p class="breadcrumb"><a href="cursos.html">Cursos</a> / <span id="curso-trilha-bread">Trilha</span></p>
+                <h1 id="curso-titulo">Carregando...</h1>
+                <p id="curso-descricao"></p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container curso-layout" id="curso-conteudo" hidden>
+                <!-- Aula aberta -->
+                <article class="wt-card curso-player">
+                    <div class="curso-video" id="curso-video"></div>
+                    <p class="admin-small" id="aula-nivel"></p>
+                    <h2 id="aula-titulo"></h2>
+                    <p class="portal-texto" id="aula-descricao"></p>
+                    <div class="curso-acoes">
+                        <a class="button button--outline button--small" id="aula-material" target="_blank" rel="noopener noreferrer" hidden>Material de apoio</a>
+                        <button class="button button--primary button--small" type="button" id="btn-vista">Marcar como vista</button>
+                    </div>
+                </article>
+
+                <!-- Lista de aulas e progresso -->
+                <aside class="curso-lateral">
+                    <div class="wt-card">
+                        <h2 class="curso-lateral__titulo">Seu progresso</h2>
+                        <p class="horas-numero"><b id="progresso-num">0</b> de <span id="progresso-total">0</span> aulas</p>
+                        <div class="horas-barra" role="img" id="progresso-barra" aria-label="Progresso"><span id="progresso-fill" style="width:0%"></span></div>
+                    </div>
+
+                    <nav class="wt-card" aria-label="Aulas da trilha">
+                        <div id="lista-niveis"></div>
+                    </nav>
+
+                    <div class="wt-card curso-prova" id="curso-prova"></div>
+                </aside>
+            </div>
+            <div class="container" id="curso-erro" hidden></div>
+        </section>
+    </main>
+    <div id="footer"></div>
+</body>
+
+</html>

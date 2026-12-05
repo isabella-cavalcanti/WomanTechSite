@@ -1,11 +1,8 @@
 // =========================================================
-// VERIFICAR CERTIFICADO (protótipo)
-// Na versão final, a busca será feita no banco de dados.
+// VERIFICAR CERTIFICADO
+// Qualquer pessoa (sem login) digita o código e o banco confirma
+// se o certificado existe (função verificar_certificado).
 // =========================================================
-
-// Lista de certificados emitidos. Ainda está vazia: os primeiros certificados
-// saem quando os cursos começarem. Na versão final, a busca será feita no banco.
-const certificados = [];
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("cert-form");
@@ -15,7 +12,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!form) return;
 
-    form.addEventListener("submit", evento => {
+    // Abre já verificado quando o link vem com ?codigo=... (link impresso no certificado)
+    const doLink = new URLSearchParams(location.search).get("codigo");
+    if (doLink) campo.value = doLink;
+
+    form.addEventListener("submit", async evento => {
         evento.preventDefault();
 
         valido.hidden = true;
@@ -32,14 +33,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mostrarErro(campo, "");
 
-        // Procura o código na lista.
-        const encontrado = certificados.find(cert => cert.codigo === codigo);
+        let encontrado = null;
+        if (supabaseConfigurado()) {
+            const { data } = await Auth.sb.rpc("verificar_certificado", { p_codigo: codigo });
+            encontrado = data && data[0];
+        }
 
         if (encontrado) {
             document.getElementById("cert-nome").textContent = encontrado.nome;
             document.getElementById("cert-trilha").textContent = encontrado.trilha;
             document.getElementById("cert-horas").textContent = encontrado.horas + " horas";
-            document.getElementById("cert-data").textContent = encontrado.data;
+            document.getElementById("cert-data").textContent =
+                new Date(encontrado.emitido_em + "T00:00:00").toLocaleDateString("pt-BR");
             valido.hidden = false;
             valido.focus();
         } else {
@@ -47,4 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
             invalido.focus();
         }
     });
+
+    if (doLink) form.requestSubmit();
 });

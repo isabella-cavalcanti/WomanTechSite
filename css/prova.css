@@ -256,3 +256,11 @@ html[data-contraste="alto"] .button--outline {
     border: 2px solid #000;
     color: #000
 }
+
+.exam-bloqueio {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--primary);
+    background: var(--surface-soft);
+    font-weight: 700
+}

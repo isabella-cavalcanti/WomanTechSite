@@ -1,0 +1,113 @@
+/* CURSO (assistir às aulas) */
+.curso-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 20px
+}
+
+.curso-video {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: #1d1220;
+    aspect-ratio: 16 / 9
+}
+
+.curso-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0
+}
+
+.curso-sem-video {
+    display: grid;
+    height: 100%;
+    margin: 0;
+    place-items: center;
+    color: #fff
+}
+
+.curso-player h2 {
+    margin: 4px 0 8px;
+    color: var(--heading)
+}
+
+.curso-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px
+}
+
+.curso-lateral {
+    display: grid;
+    gap: 14px
+}
+
+.curso-lateral__titulo {
+    margin: 0 0 8px;
+    color: var(--heading);
+    font-size: 1.05rem
+}
+
+.curso-nivel {
+    margin: 10px 0 6px;
+    color: var(--primary);
+    font-size: .9rem
+}
+
+.curso-nivel:first-child {
+    margin-top: 0
+}
+
+.curso-aulas {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.curso-aulas button {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--body-text);
+    background: none;
+    font: inherit;
+    font-size: .9rem;
+    text-align: left;
+    cursor: pointer
+}
+
+.curso-aulas button:hover {
+    background: var(--surface-soft)
+}
+
+.curso-aulas button.is-atual {
+    border-color: var(--primary);
+    background: var(--surface-soft);
+    font-weight: 700
+}
+
+.curso-aulas button.is-vista span:first-child {
+    color: var(--success)
+}
+
+.curso-prova p {
+    margin: 0 0 10px
+}
+
+@media (max-width: 860px) {
+    .curso-layout {
+        grid-template-columns: 1fr
+    }
+}
+
+html[data-contraste="alto"] .curso-aulas button.is-atual {
+    border: 2px solid #000
+}

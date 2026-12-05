@@ -12,9 +12,13 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/acessibilidade.css">
-    <link rel="stylesheet" href="css/carreira.css">
     <script src="js/acessibilidade.js"></script>
-    <script src="js/script.js" defer></script>
+    <link rel="stylesheet" href="css/carreira.css?v=2">
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js?v=4" defer></script>
+    <script src="js/carreira.js" defer></script>
 </head>
 
 <body>
@@ -65,121 +69,27 @@
                         class="control-input" type="search" placeholder="Ex.: São Paulo">
                     <label class="affirmative-toggle"><input id="career-affirmative" type="checkbox"><span
                             class="toggle-ui" aria-hidden="true"></span><span>Só vagas afirmativas</span></label>
+                    <div class="career-comunidade">
+                        <strong>Dúvidas sobre carreira?</strong>
+                        <p>Pergunte na Comunidade: as mentoras do WomanTech respondem.</p>
+                        <a href="comunidade.html">Ir para a Comunidade →</a>
+                    </div>
                 </aside>
                 <div class="career-results">
                     <div class="career-results__heading">
                         <div>
                             <h2>Oportunidades</h2>
-                            <p id="career-result-count" aria-live="polite">5 vagas demonstrativas</p>
+                            <p id="career-result-count" aria-live="polite"></p>
                         </div><label class="sort-label" for="career-sort">Ordenar por<select id="career-sort">
                                 <option value="deadline">Prazo mais próximo</option>
                                 <option value="level">Nível</option>
                                 <option value="title">Cargo (A–Z)</option>
                             </select></label>
                     </div>
-                    <div class="prototype-notice prototype-notice--career"><strong>Protótipo:</strong> estas vagas são
-                        exemplos visuais, não oportunidades reais. O cadastro por administradoras/integrantes, os links
-                        oficiais de candidatura e os favoritos vinculados à conta serão integrados na Fase 3.</div>
-                    <div class="career-list" id="career-list">
-                        <article class="job-card" data-title="Estágio em Desenvolvimento Web"
-                            data-employer="Empresa parceira" data-level="estagio" data-area="dev"
-                            data-modality="hibrido" data-city="São Paulo" data-deadline="2026-11-30"
-                            data-affirmative="true" data-text="html css javascript front end desenvolvimento">
-                            <div class="job-icon" aria-hidden="true">&lt;/&gt;</div>
-                            <div class="job-main">
-                                <h3>Estágio em Desenvolvimento Web</h3>
-                                <p class="job-company">Empresa parceira <span>•</span> Híbrido <span>•</span> São Paulo
-                                    <span>•</span> Dev</p>
-                                <div class="job-tags"><span class="job-level">Estágio</span><span
-                                        class="affirmative-badge">Vaga afirmativa</span></div>
-                            </div>
-                            <div class="job-side"><span class="job-deadline" data-deadline-label>Até 30/11/2026</span>
-                                <div class="job-actions"><button class="save-job" type="button"
-                                        aria-label="Salvar Estágio em Desenvolvimento Web"
-                                        aria-pressed="false">♡</button><button
-                                        class="button button--small button--primary apply-job"
-                                        type="button">Candidatar-se</button></div>
-                            </div>
-                        </article>
-                        <article class="job-card" data-title="Jovem Aprendiz em TI"
-                            data-employer="Empresa de tecnologia" data-level="aprendiz" data-area="suporte"
-                            data-modality="presencial" data-city="Osasco" data-deadline="2026-10-25"
-                            data-affirmative="false" data-text="suporte help desk informática aprendiz">
-                            <div class="job-icon" aria-hidden="true">▦</div>
-                            <div class="job-main">
-                                <h3>Jovem Aprendiz em TI</h3>
-                                <p class="job-company">Empresa de tecnologia <span>•</span> Presencial <span>•</span>
-                                    Osasco <span>•</span> Suporte</p>
-                                <div class="job-tags"><span class="job-level">Aprendiz</span></div>
-                            </div>
-                            <div class="job-side"><span class="job-deadline" data-deadline-label>Até 25/10/2026</span>
-                                <div class="job-actions"><button class="save-job" type="button"
-                                        aria-label="Salvar Jovem Aprendiz em TI" aria-pressed="false">♡</button><button
-                                        class="button button--small button--primary apply-job"
-                                        type="button">Candidatar-se</button></div>
-                            </div>
-                        </article>
-                        <article class="job-card" data-title="Analista de Dados Júnior"
-                            data-employer="Fintech de pagamentos" data-level="junior" data-area="dados"
-                            data-modality="remoto" data-city="São Paulo" data-deadline="2026-11-05"
-                            data-affirmative="true" data-text="sql planilhas python dashboards análise">
-                            <div class="job-icon" aria-hidden="true">◔</div>
-                            <div class="job-main">
-                                <h3>Analista de Dados Júnior</h3>
-                                <p class="job-company">Fintech de pagamentos <span>•</span> Remoto <span>•</span> São
-                                    Paulo <span>•</span> Dados</p>
-                                <div class="job-tags"><span class="job-level">Júnior</span><span
-                                        class="affirmative-badge">Vaga afirmativa</span></div>
-                            </div>
-                            <div class="job-side"><span class="job-deadline" data-deadline-label>Até 05/11/2026</span>
-                                <div class="job-actions"><button class="save-job" type="button"
-                                        aria-label="Salvar Analista de Dados Júnior"
-                                        aria-pressed="false">♡</button><button
-                                        class="button button--small button--primary apply-job"
-                                        type="button">Candidatar-se</button></div>
-                            </div>
-                        </article>
-                        <article class="job-card" data-title="Estágio em Segurança da Informação"
-                            data-employer="Empresa de tecnologia" data-level="estagio" data-area="seguranca"
-                            data-modality="hibrido" data-city="São Paulo" data-deadline="2026-10-28"
-                            data-affirmative="false" data-text="cibersegurança redes privacidade">
-                            <div class="job-icon" aria-hidden="true">♢</div>
-                            <div class="job-main">
-                                <h3>Estágio em Segurança da Informação</h3>
-                                <p class="job-company">Empresa de tecnologia <span>•</span> Híbrido <span>•</span> São
-                                    Paulo <span>•</span> Segurança</p>
-                                <div class="job-tags"><span class="job-level">Estágio</span></div>
-                            </div>
-                            <div class="job-side"><span class="job-deadline" data-deadline-label>Até 28/10/2026</span>
-                                <div class="job-actions"><button class="save-job" type="button"
-                                        aria-label="Salvar Estágio em Segurança da Informação"
-                                        aria-pressed="false">♡</button><button
-                                        class="button button--small button--primary apply-job"
-                                        type="button">Candidatar-se</button></div>
-                            </div>
-                        </article>
-                        <article class="job-card" data-title="Desenvolvedora Front-end Pleno"
-                            data-employer="Startup de educação" data-level="pleno" data-area="dev"
-                            data-modality="remoto" data-city="Remoto - Brasil" data-deadline="2026-11-12"
-                            data-affirmative="true" data-text="frontend javascript react acessibilidade">
-                            <div class="job-icon" aria-hidden="true">&lt;/&gt;</div>
-                            <div class="job-main">
-                                <h3>Desenvolvedora Front-end Pleno</h3>
-                                <p class="job-company">Startup de educação <span>•</span> Remoto <span>•</span> Dev</p>
-                                <div class="job-tags"><span class="job-level">Pleno</span><span
-                                        class="affirmative-badge">Vaga afirmativa</span></div>
-                            </div>
-                            <div class="job-side"><span class="job-deadline" data-deadline-label>Até 12/11/2026</span>
-                                <div class="job-actions"><button class="save-job" type="button"
-                                        aria-label="Salvar Desenvolvedora Front-end Pleno"
-                                        aria-pressed="false">♡</button><button
-                                        class="button button--small button--primary apply-job"
-                                        type="button">Candidatar-se</button></div>
-                            </div>
-                        </article>
+                    <div class="career-list" id="career-list" aria-busy="true">
+                        <p class="career-loading">Carregando vagas...</p>
                     </div>
-                    <p class="empty-state" id="career-empty" hidden>Nenhuma vaga demonstrativa corresponde aos filtros
-                        selecionados.</p>
+                    <p class="empty-state" id="career-empty" hidden>Nenhuma vaga corresponde aos filtros selecionados.</p>
                     <p class="career-feedback" id="career-feedback" role="status" aria-live="polite"></p>
                 </div>
             </div>

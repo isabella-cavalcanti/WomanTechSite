@@ -14,18 +14,23 @@ Site publicado: https://isabella-cavalcanti.github.io/WomanTechSite/
 | Início | `index.html` | Apresentação do projeto, números, frentes de atuação e parceiros |
 | Sobre | `sobre.html` | História, missão, visão e público |
 | Equipe | `equipe.html` | Coordenação, professoras, bolsistas e ex-integrantes, com filtros |
-| Projetos & Eventos | `projetos.html` | O que já foi feito, por semestre e tipo |
+| Projetos & Eventos | `projetos.html` | O que já foi feito, por semestre e tipo (inclui o que foi publicado pelo site) |
 | Publicações | `publicacoes.html` | Notícias (entrega de certificados, eventos, avisos), lidas de `publicacoes/publicacoes.json` |
 | Materiais | `materiais.html` | E-books feitos pelas alunas |
-| Cursos | `cursos.html` | Catálogo de trilhas com busca e filtro por nível |
-| Carreira | `carreira.html` | Mural de vagas com filtros |
+| Cursos | `cursos.html` | Trilhas com aulas publicadas (vazia até a primeira aula ser publicada) |
+| Curso | `curso.html?t=…` | Assistir às aulas, marcar como vista, progresso e acesso à prova |
+| Carreira | `carreira.html` | Vagas aprovadas e dentro do prazo, lidas do banco, com filtros |
+| Comunidade de carreira | `comunidade.html` | Perguntas, dicas e avisos; mentoras respondem com selo |
 | Contato | `contato.html` | Formulário "Leve o WomanTech até você" |
 | Verificar certificado | `certificado.html` | Qualquer pessoa confere um certificado pelo código |
 | Entrar | `entrar.html` | Login único, esqueci minha senha, troca de senha |
 | Cadastre-se | `cadastro.html` | Cadastro de **alunas** (menores de 18 com e-mail do responsável) |
 | Minha área | `area.html` | Mostra só o que o papel e as permissões da pessoa liberam |
-| Painel da coordenação | `admin.html` | **Postar aula** (escolher ou criar trilha), **Usuários** e **Importar integrantes**; Estatísticas e Montar prova em breve |
-| Prova final | `prova.html` | Prova com questões sorteadas, cronômetro e tela cheia |
+| Painel da coordenação | `admin.html` | **Estatísticas**, **Postar aula**, **Montar prova**, **Vagas**, **Usuários** e **Importar integrantes** (cada aba aparece só para quem tem permissão) |
+| Portal das integrantes | `portal.html` | **Avisos**, **Tarefas e entregas**, **Horas** (meta de 10h), **Acervo** e **Meu grupo** (líder) |
+| Publicar projetos | `publicar-projetos.html` | Publicar em Projetos & Eventos, com foto de capa |
+| Meus certificados | `certificados.html` | Certificados da aluna, para salvar em PDF |
+| Prova final | `prova.html?t=…` | Questões sorteadas e corrigidas **no banco** (a aluna nunca recebe o gabarito), cronômetro e tela cheia |
 
 Todas as páginas têm o botão de acessibilidade (modo escuro, contraste alto, tamanho do texto) e o VLibras.
 
@@ -38,11 +43,21 @@ inclui tudo do anterior, então integrantes e líderes fazem os cursos com a mes
 |---|:-:|:-:|:-:|:-:|
 | Cursos, Carreira e certificados | ✅ | ✅ | ✅ | ✅ |
 | Portal das integrantes | | ✅ | ✅ | ✅ |
-| Meu grupo (tarefas e entregas) | | | ✅ | ✅ |
+| Meu grupo (criar tarefas, avaliar entregas, registrar horas) | | | ✅ | ✅ |
 | Painel, Usuários e Importar integrantes | | | | ✅ |
 
 Além do papel, a admin pode dar **permissões extras** a qualquer pessoa (sem torná-la admin):
 `Publicar projetos e eventos`, `Mentora de carreira`, `Aprovar vagas` e `Postar aulas`.
+
+| Permissão | O que libera |
+| --- | --- |
+| Postar aulas | Abas **Postar aula** e **Montar prova** do painel |
+| Aprovar vagas | Aba **Vagas** do painel (cadastrar, aprovar, descartar) |
+| Mentora de carreira | Postar dicas e avisos na Comunidade e responder com o selo de mentora |
+| Publicar projetos e eventos | Página `publicar-projetos.html` |
+
+**Grupo:** a admin define o grupo de cada pessoa na aba Usuários (ou pela planilha). A team líder vê e cuida só
+do próprio grupo; a admin escolhe o grupo que quer ver no Portal.
 
 ### Quem cria a conta
 
@@ -67,8 +82,20 @@ Esconder botões é só a parte visual. Quem bloqueia de verdade é o **banco de
 uma aluna não consegue se promover, dar permissões a si mesma, ver dados de outras pessoas nem importar ninguém —
 nem mexendo no código pelo navegador. O site também nunca fica sem pelo menos uma admin.
 
+Outros exemplos do que o banco garante:
+- a prova é sorteada e corrigida no banco; a resposta certa nunca chega ao navegador da aluna;
+- o certificado só é criado quando a aluna passa na prova (ninguém consegue "inventar" um certificado);
+- a integrante não consegue aprovar a própria entrega nem registrar as próprias horas;
+- a team líder só vê e mexe no próprio grupo;
+- vagas pendentes, descartadas ou vencidas não aparecem para o público.
+
 A chave secreta `service_role` **nunca** vai para o site. Ela só é usada dentro da função `admin-contas`, que roda no
 próprio Supabase e só obedece a admins.
+
+## Atualizar o banco (quando o `setup.sql` mudar)
+
+Abra o **SQL Editor** do Supabase, cole o conteúdo **inteiro** de `supabase/setup.sql` e clique em **Run**. Pode rodar
+quantas vezes quiser: ele não apaga contas nem dados, só cria o que falta e atualiza as regras.
 
 ## Configurar o Supabase (uma vez só)
 
@@ -120,7 +147,8 @@ aparecer no código do site.
 
 - E-books: as capas e os PDFs ainda são lidos do site antigo (womantech-iota.vercel.app). Ao copiar
   `assets/image` e `assets/arqs` para cá, troque os links em `materiais.html`.
-- Próxima fase dos cursos: página para a aluna assistir às aulas, Estatísticas, Montar prova e certificados (as trilhas e aulas já ficam no banco).
+- Robô de vagas com IA (Carreira parte 2): depois da migração para a conta do WomanTech. Ele vai colocar as vagas
+  como "esperando aprovação" na aba **Vagas** do painel; nada vai para o site sem aprovação.
 - O logo novo (perfil de mulher com circuitos) ainda aguarda aprovação; para voltar ao antigo, troque as imagens
   `assets/icones/logo-womantech*.png`.
 

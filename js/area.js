@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     /*
      * Cada item aparece só para quem "pode" (mesma regra do Auth.pode).
-     * link preenchido: página pronta · link vazio: aparece como "Em breve".
+     * link preenchido: página pronta · link vazio: aparece como "Em breve" (use para coisas novas).
      */
     const SECOES = [
         {
@@ -17,32 +17,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             itens: [
                 { nome: "Cursos", texto: "Trilhas do iniciante ao avançado, com prova e certificado.", regra: {}, link: "cursos.html" },
                 { nome: "Carreira", texto: "Vagas de aprendiz, estágio e CLT, com link para a vaga original.", regra: {}, link: "carreira.html" },
-                { nome: "Meus certificados", texto: "Certificados dos cursos concluídos.", regra: {}, link: "" },
+                { nome: "Meus certificados", texto: "Certificados dos cursos concluídos.", regra: {}, link: "certificados.html" },
+                { nome: "Comunidade de carreira", texto: "Tire dúvidas sobre carreira e veja dicas das mentoras.", regra: {}, link: "comunidade.html" },
                 { nome: "Verificar certificado", texto: "Confira se um certificado é verdadeiro pelo código.", regra: {}, link: "certificado.html" }
             ]
         },
         {
             titulo: "Portal das integrantes",
             itens: [
-                { nome: "Avisos", texto: "Recados da coordenação e do seu grupo.", regra: { nivel: "integrante" }, link: "" },
-                { nome: "Tarefas e entregas", texto: "O que você precisa entregar e quando.", regra: { nivel: "integrante" }, link: "" },
-                { nome: "Minhas horas", texto: "Horas de extensão e meta do semestre.", regra: { nivel: "integrante" }, link: "" },
-                { nome: "Acervo", texto: "Tudo o que o projeto já produziu.", regra: { nivel: "integrante" }, link: "" }
+                { nome: "Avisos", texto: "Recados da coordenação e do seu grupo.", regra: { nivel: "integrante" }, link: "portal.html#avisos" },
+                { nome: "Tarefas e entregas", texto: "O que você precisa entregar e quando.", regra: { nivel: "integrante" }, link: "portal.html#tarefas" },
+                { nome: "Minhas horas", texto: "Horas de extensão e meta do semestre.", regra: { nivel: "integrante" }, link: "portal.html#horas" },
+                { nome: "Acervo", texto: "Tudo o que o projeto já produziu.", regra: { nivel: "integrante" }, link: "portal.html#acervo" }
             ]
         },
         {
             titulo: "Team líder",
             itens: [
-                { nome: "Meu grupo", texto: "Acompanhar entregas e prazos, dar a 1ª avaliação e enviar o relatório semanal.", regra: { nivel: "lider" }, link: "" }
+                { nome: "Meu grupo", texto: "Acompanhar entregas e prazos, dar a 1ª avaliação e enviar o relatório semanal.", regra: { nivel: "lider" }, link: "portal.html#grupo" }
             ]
         },
         {
             titulo: "Funções especiais",
             itens: [
                 { nome: "Postar aulas", texto: "Publicar aulas e montar provas nos cursos.", regra: { permissao: "postar_aulas" }, link: "admin.html#postar" },
-                { nome: "Aprovar vagas", texto: "Revisar as vagas encontradas antes de irem ao mural.", regra: { permissao: "aprovar_vagas" }, link: "" },
-                { nome: "Comunidade de carreira", texto: "Postar dicas e avisos e responder perguntas.", regra: { permissao: "mentora_carreira" }, link: "" },
-                { nome: "Publicar projetos e eventos", texto: "Postar em Projetos & Eventos, com fotos.", regra: { permissao: "publicar_projetos" }, link: "" }
+                { nome: "Aprovar vagas", texto: "Cadastrar vagas e revisar as que vão para o mural.", regra: { permissao: "aprovar_vagas" }, link: "admin.html#vagas" },
+                { nome: "Mentoria na comunidade", texto: "Postar dicas e avisos e responder perguntas como mentora.", regra: { permissao: "mentora_carreira" }, link: "comunidade.html" },
+                { nome: "Publicar projetos e eventos", texto: "Postar em Projetos & Eventos, com fotos.", regra: { permissao: "publicar_projetos" }, link: "publicar-projetos.html" }
             ]
         },
         {
