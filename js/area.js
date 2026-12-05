@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 { nome: "Cursos", texto: "Trilhas do iniciante ao avançado, com prova e certificado.", regra: {}, link: "cursos.html" },
                 { nome: "Carreira", texto: "Vagas de aprendiz, estágio e CLT, com link para a vaga original.", regra: {}, link: "carreira.html" },
                 { nome: "Meus certificados", texto: "Certificados dos cursos concluídos.", regra: {}, link: "certificados.html" },
-                { nome: "Comunidade de carreira", texto: "Tire dúvidas sobre carreira e veja dicas das mentoras.", regra: {}, link: "comunidade.html" },
                 { nome: "Verificar certificado", texto: "Confira se um certificado é verdadeiro pelo código.", regra: {}, link: "certificado.html" }
             ]
         },
@@ -42,7 +41,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             itens: [
                 { nome: "Postar aulas", texto: "Publicar aulas e montar provas nos cursos.", regra: { permissao: "postar_aulas" }, link: "admin.html#postar" },
                 { nome: "Aprovar vagas", texto: "Cadastrar vagas e revisar as que vão para o mural.", regra: { permissao: "aprovar_vagas" }, link: "admin.html#vagas" },
-                { nome: "Mentoria na comunidade", texto: "Postar dicas e avisos e responder perguntas como mentora.", regra: { permissao: "mentora_carreira" }, link: "comunidade.html" },
                 { nome: "Publicar projetos e eventos", texto: "Postar em Projetos & Eventos, com fotos.", regra: { permissao: "publicar_projetos" }, link: "publicar-projetos.html" }
             ]
         },

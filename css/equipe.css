@@ -328,3 +328,18 @@
     margin-top: 6px;
     font-size: .75rem
 }
+
+.team-side {
+    display: grid;
+    gap: 16px
+}
+
+.professoras-card h3 {
+    margin: 8px 0 4px
+}
+
+.person-desc {
+    margin: 4px 0 8px;
+    font-size: .72rem;
+    line-height: 1.4
+}

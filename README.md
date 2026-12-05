@@ -20,7 +20,6 @@ Site publicado: https://isabella-cavalcanti.github.io/WomanTechSite/
 | Cursos | `cursos.html` | Trilhas com aulas publicadas (vazia até a primeira aula ser publicada) |
 | Curso | `curso.html?t=…` | Assistir às aulas, marcar como vista, progresso e acesso à prova |
 | Carreira | `carreira.html` | Vagas aprovadas e dentro do prazo, lidas do banco, com filtros |
-| Comunidade de carreira | `comunidade.html` | Perguntas, dicas e avisos; mentoras respondem com selo |
 | Contato | `contato.html` | Formulário "Leve o WomanTech até você" |
 | Verificar certificado | `certificado.html` | Qualquer pessoa confere um certificado pelo código |
 | Entrar | `entrar.html` | Login único, esqueci minha senha, troca de senha |
@@ -47,13 +46,12 @@ inclui tudo do anterior, então integrantes e líderes fazem os cursos com a mes
 | Painel, Usuários e Importar integrantes | | | | ✅ |
 
 Além do papel, a admin pode dar **permissões extras** a qualquer pessoa (sem torná-la admin):
-`Publicar projetos e eventos`, `Mentora de carreira`, `Aprovar vagas` e `Postar aulas`.
+`Publicar projetos e eventos`, `Aprovar vagas` e `Postar aulas`.
 
 | Permissão | O que libera |
 | --- | --- |
 | Postar aulas | Abas **Postar aula** e **Montar prova** do painel |
 | Aprovar vagas | Aba **Vagas** do painel (cadastrar, aprovar, descartar) |
-| Mentora de carreira | Postar dicas e avisos na Comunidade e responder com o selo de mentora |
 | Publicar projetos e eventos | Página `publicar-projetos.html` |
 
 **Grupo:** a admin define o grupo de cada pessoa na aba Usuários (ou pela planilha). A team líder vê e cuida só

@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     const teamCards = document.querySelectorAll(
-        ".coordinator-card[data-team-category], #people-grid .person-card"
+        ".team-side [data-team-category], #people-grid .person-card"
     );
 
     const teamSemester = document.getElementById("team-semester");
@@ -249,8 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const category = card.dataset.teamCategory;
             // Uma pessoa pode ter vários semestres: data-semester="2026-1 2026-2"
             const semestres = (card.dataset.semester || "all").split(" ");
-            const ehPessoa = card.classList.contains("person-card") &&
-                !card.classList.contains("person-card--new");
+            const ehPessoa = (card.classList.contains("person-card") &&
+                !card.classList.contains("person-card--new")) ||
+                card.classList.contains("professoras-card");
             // "Já passaram por aqui" = quem não está no semestre atual
             const jaPassou = ehPessoa && !semestres.includes(SEMESTRE_ATUAL_EQUIPE);
 
@@ -261,19 +262,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 (
                     selectedTeamCategory === "bolsistas" &&
                     category === "voluntarias"
-                ) ||
-                (
-                    selectedTeamCategory === "professoras" &&
-                    card.classList.contains("coordinator-card")
                 );
 
+            // data-semester="all" = está em todos os semestres (a coordenação)
             const semesterOk =
                 semester === "all" ||
-                semestres.includes(semester) ||
-                (
-                    card.classList.contains("coordinator-card") &&
-                    semester === SEMESTRE_ATUAL_EQUIPE
-                );
+                semestres.includes("all") ||
+                semestres.includes(semester);
 
             card.hidden = !(categoryOk && semesterOk);
         });

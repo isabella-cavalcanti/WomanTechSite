@@ -8,7 +8,7 @@
 --
 -- PERMISSÕES EXTRAS (dadas a pessoas específicas, sem precisar ser admin):
 --   publicar_projetos  → publica em Projetos & Eventos
---   mentora_carreira   → posta avisos/dicas e modera a comunidade de Carreira
+--   mentora_carreira   → (não usada: a comunidade de carreira saiu do site)
 --   aprovar_vagas      → aprova vagas indicadas no portal de Carreira
 --   postar_aulas       → publica aulas e provas nos cursos
 -- =============================================================
@@ -353,7 +353,7 @@ grant execute on function public.aplicar_pre_cadastros() to authenticated;
 -- =============================================================
 
 -- =============================================================
--- 5) FASE 2: vagas, portal das integrantes, comunidade, cursos
+-- 5) FASE 2: vagas, portal das integrantes, cursos
 -- =============================================================
 
 -- Ajudantes: grupo de quem está logada e "sou líder deste grupo?"
@@ -577,58 +577,10 @@ drop policy if exists "autora ou admin apaga do acervo" on public.acervo;
 create policy "autora ou admin apaga do acervo" on public.acervo
     for delete to authenticated using (criado_por = auth.uid() or public.eh_admin());
 
--- 5f) Comunidade de carreira -----------------------------------------
-create table if not exists public.comunidade_posts (
-    id          uuid primary key default gen_random_uuid(),
-    tipo        text not null check (tipo in ('dica', 'aviso', 'pergunta')),
-    titulo      text not null check (length(trim(titulo)) between 3 and 140),
-    texto       text not null check (length(texto) between 3 and 3000),
-    autor       uuid not null default auth.uid(),
-    autor_nome  text not null default '',
-    criado_em   timestamptz not null default now()
-);
-
-create table if not exists public.comunidade_respostas (
-    id          uuid primary key default gen_random_uuid(),
-    post_id     uuid not null references public.comunidade_posts(id) on delete cascade,
-    texto       text not null check (length(texto) between 2 and 2000),
-    autor       uuid not null default auth.uid(),
-    autor_nome  text not null default '',
-    mentora     boolean not null default false,
-    criado_em   timestamptz not null default now()
-);
-
-alter table public.comunidade_posts     enable row level security;
-alter table public.comunidade_respostas enable row level security;
-
-drop policy if exists "contas leem a comunidade" on public.comunidade_posts;
-create policy "contas leem a comunidade" on public.comunidade_posts
-    for select to authenticated using (true);
-
--- Qualquer conta pergunta; dica e aviso só mentoras e admins
-drop policy if exists "postar na comunidade" on public.comunidade_posts;
-create policy "postar na comunidade" on public.comunidade_posts
-    for insert to authenticated
-    with check (autor = auth.uid() and (tipo = 'pergunta' or public.tem_permissao('mentora_carreira')));
-
-drop policy if exists "apagar post da comunidade" on public.comunidade_posts;
-create policy "apagar post da comunidade" on public.comunidade_posts
-    for delete to authenticated
-    using (autor = auth.uid() or public.tem_permissao('mentora_carreira'));
-
-drop policy if exists "contas leem respostas" on public.comunidade_respostas;
-create policy "contas leem respostas" on public.comunidade_respostas
-    for select to authenticated using (true);
-
-drop policy if exists "responder na comunidade" on public.comunidade_respostas;
-create policy "responder na comunidade" on public.comunidade_respostas
-    for insert to authenticated
-    with check (autor = auth.uid() and (mentora = false or public.tem_permissao('mentora_carreira')));
-
-drop policy if exists "apagar resposta" on public.comunidade_respostas;
-create policy "apagar resposta" on public.comunidade_respostas
-    for delete to authenticated
-    using (autor = auth.uid() or public.tem_permissao('mentora_carreira'));
+-- 5f) Comunidade de carreira: foi retirada do site (dez/2026).
+-- Se ela chegou a ser criada numa versão anterior deste arquivo, apaga as tabelas.
+drop table if exists public.comunidade_respostas;
+drop table if exists public.comunidade_posts;
 
 -- Preenche o nome de quem escreveu (ninguém escreve no nome de outra pessoa)
 create or replace function public.preencher_autor_nome()
@@ -640,12 +592,6 @@ end $$;
 
 drop trigger if exists nome_aviso on public.avisos;
 create trigger nome_aviso before insert on public.avisos
-    for each row execute function public.preencher_autor_nome();
-drop trigger if exists nome_post on public.comunidade_posts;
-create trigger nome_post before insert on public.comunidade_posts
-    for each row execute function public.preencher_autor_nome();
-drop trigger if exists nome_resposta on public.comunidade_respostas;
-create trigger nome_resposta before insert on public.comunidade_respostas
     for each row execute function public.preencher_autor_nome();
 
 create or replace function public.preencher_nome_entrega()
@@ -890,8 +836,6 @@ grant select, insert, update, delete on public.tarefas to authenticated;
 grant select, insert, update on public.entregas to authenticated;
 grant select, insert, update, delete on public.horas to authenticated;
 grant select, insert, delete on public.acervo to authenticated;
-grant select, insert, delete on public.comunidade_posts to authenticated;
-grant select, insert, delete on public.comunidade_respostas to authenticated;
 grant select, insert, delete on public.progresso to authenticated;
 grant select, insert, update, delete on public.provas to authenticated;
 grant select, insert, update, delete on public.questoes to authenticated;

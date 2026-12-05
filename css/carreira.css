@@ -444,19 +444,3 @@
     text-decoration: none
 }
 
-.career-comunidade {
-    margin-top: 18px;
-    padding: 14px;
-    border-radius: 12px;
-    background: var(--surface-soft)
-}
-
-.career-comunidade p {
-    margin: 4px 0 8px;
-    font-size: .85rem
-}
-
-.career-comunidade a {
-    color: var(--primary);
-    font-weight: 700
-}

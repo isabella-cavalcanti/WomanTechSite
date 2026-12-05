@@ -25,7 +25,6 @@ const NOMES_PAPEL = {
 
 const PERMISSOES = {
     publicar_projetos: "Publicar projetos e eventos",
-    mentora_carreira: "Mentora de carreira",
     aprovar_vagas: "Aprovar vagas",
     postar_aulas: "Postar aulas"
 };
