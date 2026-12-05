@@ -122,6 +122,26 @@ Pronto: não precisa configurar chave nenhuma, o Supabase já entrega a `service
 Sem essa função, o resto do site funciona; só os botões "Criar as contas agora" e "Voltar à senha inicial" avisam
 que ela falta.
 
+### E-mail automático de boas-vindas (Gmail do WomanTech)
+
+Quando a planilha é importada, a função `admin-contas` manda sozinha um e-mail para cada conta nova, com o login e a
+regra da senha inicial (a senha não vai escrita no e-mail). Para isso o Supabase precisa mandar e-mails pelo Gmail
+`womantech.fci@gmail.com` (o e-mail padrão do Supabase só manda 2 por hora e só para a equipe do projeto):
+
+1. Na Conta Google do WomanTech, ative a **Verificação em duas etapas** e crie uma **Senha de app**
+   (myaccount.google.com › Segurança › Senhas de app). Guarde as 16 letras: é a senha do passo 2.
+2. No Supabase, **Authentication › Emails › SMTP Settings**, ligue **Enable custom SMTP** e preencha:
+   Sender email `womantech.fci@gmail.com` · Sender name `WomanTech` · Host `smtp.gmail.com` · Port `465` ·
+   Username `womantech.fci@gmail.com` · Password = a senha de app. Clique em **Save**.
+3. Em **Authentication › Emails › Templates**, abra **Invite user**: assunto `Seu acesso ao site do WomanTech` e cole o
+   conteúdo de `supabase/emails/convite.html`. Em **Reset password**, cole `supabase/emails/nova-senha.html`
+   (assunto `Criar nova senha no WomanTech`).
+4. Em **Authentication › Rate Limits**, aumente **emails por hora** (ex.: 100). O Gmail manda até ~500 por dia.
+5. Publique de novo a função `admin-contas` (código novo em `supabase/functions/admin-contas/index.ts`).
+
+Se o e-mail não estiver configurado, a conta é criada do mesmo jeito e o painel mostra a mensagem pronta para enviar à
+mão.
+
 ### Para o projeto não pausar (plano grátis)
 
 O Supabase pausa projetos gratuitos depois de 7 dias sem uso (os dados ficam guardados e dá para reativar em até 90

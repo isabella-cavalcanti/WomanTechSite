@@ -437,7 +437,7 @@ document.addEventListener("admin-pronto", evento => {
             jaTinhamConta = new Set((antes.data || []).map(p => String(p.email).toLowerCase()));
 
             const resposta = await sb.functions.invoke("admin-contas", {
-                body: { acao: "criar", pessoas: registros.map(r => ({ email: r.email, nome: r.nome, ra: r.ra })) }
+                body: { acao: "criar", site: new URL("entrar.html", location.href).href, pessoas: registros.map(r => ({ email: r.email, nome: r.nome, ra: r.ra })) }
             });
             criacao = resposta.error || (resposta.data && resposta.data.erro)
                 ? { falhou: true, motivo: await explicarErroFuncao(resposta.error, resposta.data) }
@@ -462,6 +462,9 @@ document.addEventListener("admin-pronto", evento => {
                 " Depois de arrumar, é só importar a planilha de novo (quem já tem conta não é cadastrada duas vezes).";
         } else if (criacao) {
             texto += ` Contas novas criadas com a senha inicial: ${criacao.criadas}.`;
+            if (criacao.com_email && criacao.com_email.length) {
+                texto += ` E-mail de boas-vindas enviado automaticamente para ${criacao.com_email.length}.`;
+            }
             if (criacao.sem_ra.length) texto += ` Sem RA (não criadas): ${criacao.sem_ra.join(", ")}.`;
             if (criacao.erros.length) texto += ` Com erro: ${criacao.erros.join(", ")}.`;
         } else {
@@ -474,10 +477,13 @@ document.addEventListener("admin-pronto", evento => {
 
         // O site não manda e-mail sozinho: mostra a mensagem pronta para a coordenação enviar.
         if (criacao && !criacao.falhou) {
+            // Só aparece quem ficou SEM o e-mail automático (ex.: e-mail do Supabase não configurado)
+            const comEmail = criacao.com_email || [];
             const novas = registros.filter(r =>
                 !jaTinhamConta.has(r.email.toLowerCase()) &&
                 String(r.ra || "").replace(/\D/g, "").length >= 4 &&
-                !criacao.erros.includes(r.email));
+                !criacao.erros.includes(r.email) &&
+                !comEmail.includes(r.email.toLowerCase()));
             mostrarMensagens(novas);
         }
         carregarUsuarios();
@@ -513,7 +519,7 @@ function mostrarMensagens(pessoas) {
     titulo.textContent = "Avise as pessoas novas";
     const explica = document.createElement("p");
     explica.className = "admin-small";
-    explica.textContent = "O site não manda e-mail sozinho. Clique em \"Abrir e-mail\" para abrir a mensagem pronta no seu e-mail, ou copie e mande pelo WhatsApp.";
+    explica.textContent = "Estas pessoas ficaram sem o e-mail automático (confira o e-mail do Supabase no README). Clique em \"Abrir e-mail\" para abrir a mensagem pronta no seu e-mail, ou copie e mande pelo WhatsApp.";
     area.append(titulo, explica);
 
     const todas = [];

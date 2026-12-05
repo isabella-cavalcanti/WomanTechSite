@@ -7,8 +7,10 @@
 // próprio Supabase, e a função só obedece a quem é admin.
 //
 // Ações:
-//   { acao: "criar",   pessoas: [{ email, nome, ra }] }
-//       Cria as contas que ainda não existem, com a senha inicial.
+//   { acao: "criar",   pessoas: [{ email, nome, ra }], site }
+//       Cria as contas que ainda não existem, com a senha inicial, e manda o
+//       e-mail de boas-vindas (convite do Supabase). Se o e-mail do Supabase
+//       não estiver configurado, cria a conta sem mandar e-mail.
 //       Quem já tem conta é pulada (não cadastra de novo).
 //   { acao: "resetar", user_id }
 //       Volta a senha da pessoa para a inicial.
@@ -73,7 +75,8 @@ Deno.serve(async (req) => {
     // 2) Criar contas
     if (corpo.acao === "criar") {
         const pessoas = Array.isArray(corpo.pessoas) ? corpo.pessoas.slice(0, 300) : [];
-        const resultado = { criadas: 0, ja_tinham: 0, sem_ra: [] as string[], erros: [] as string[] };
+        const resultado = { criadas: 0, ja_tinham: 0, sem_ra: [] as string[], erros: [] as string[],
+            com_email: [] as string[], sem_email: [] as string[] };
 
         // E-mails que já têm conta
         const { data: existentes } = await admin.from("perfis").select("email");
@@ -94,22 +97,40 @@ Deno.serve(async (req) => {
                 continue;
             }
 
-            // A conta já nasce confirmada. O banco cria o perfil e aplica o
-            // papel/grupo do pré-cadastro (função criar_perfil do setup.sql).
-            const { data, error } = await admin.auth.admin.createUser({
-                email,
-                password: senha,
-                email_confirm: true,
-                user_metadata: { nome: p.nome || "" },
+            // 1º tenta pelo CONVITE: o Supabase cria a conta e manda o e-mail de
+            // boas-vindas sozinho (modelo "Invite user", enviado pelo Gmail do WomanTech).
+            let usuario = null;
+            let mandouEmail = false;
+            const convite = await admin.auth.admin.inviteUserByEmail(email, {
+                data: { nome: p.nome || "" },
+                redirectTo: corpo.site || undefined,
             });
 
-            if (error || !data.user) {
+            if (!convite.error && convite.data.user) {
+                usuario = convite.data.user;
+                mandouEmail = true;
+            } else {
+                // Sem e-mail configurado (ou falhou): cria a conta sem mandar e-mail.
+                const { data, error } = await admin.auth.admin.createUser({
+                    email,
+                    password: senha,
+                    email_confirm: true,
+                    user_metadata: { nome: p.nome || "" },
+                });
+                if (!error && data.user) usuario = data.user;
+            }
+
+            if (!usuario) {
                 resultado.erros.push(email);
                 continue;
             }
 
-            await admin.from("perfis").update({ trocar_senha: true }).eq("user_id", data.user.id);
+            // Senha inicial + conta confirmada: dá para entrar com Mack@ mesmo sem clicar no e-mail.
+            await admin.auth.admin.updateUserById(usuario.id, { password: senha, email_confirm: true });
+            await admin.from("perfis").update({ trocar_senha: true }).eq("user_id", usuario.id);
             resultado.criadas++;
+            if (mandouEmail) resultado.com_email.push(email);
+            else resultado.sem_email.push(email);
         }
 
         return resposta(resultado);
