@@ -710,3 +710,38 @@ html[data-contraste="alto"] :is(.lesson-list, .question-bank) li {
 .imp-msg span {
     flex: 1 1 220px
 }
+
+/* Editar dados / excluir conta */
+.user-edicao {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 10px
+}
+
+.user-edicao label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: .8rem;
+    font-weight: 700
+}
+
+.user-edicao__botoes {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 8px
+}
+
+.botao-perigo {
+    border-color: var(--error) !important;
+    color: var(--error) !important
+}
+
+@media (max-width: 700px) {
+    .user-edicao {
+        grid-template-columns: 1fr
+    }
+}

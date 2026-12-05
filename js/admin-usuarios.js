@@ -159,10 +159,71 @@ document.addEventListener("admin-pronto", evento => {
         btnInicial.disabled = !u.ra;
         if (!u.ra) btnInicial.title = "Sem RA cadastrado";
 
-        salvar.append(status, btnLink, btnInicial, botao);
+        // Corrigir dados (e-mail errado no formulário, nome, RA) e excluir conta
+        const btnEditar = document.createElement("button");
+        btnEditar.type = "button";
+        btnEditar.className = "button button--outline button--small";
+        btnEditar.textContent = "Editar dados";
+        btnEditar.dataset.editar = "";
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.type = "button";
+        btnExcluir.className = "button button--outline button--small botao-perigo";
+        btnExcluir.textContent = "Excluir conta";
+        btnExcluir.dataset.excluir = "";
+        btnExcluir.hidden = u.user_id === eu.user_id; // ninguém exclui a própria conta
+
+        salvar.append(status, btnLink, btnInicial, btnEditar, btnExcluir, botao);
         perms.appendChild(salvar);
 
-        linha.append(topo, perms);
+        // Formulário de edição (escondido até clicar em "Editar dados")
+        const edicao = document.createElement("form");
+        edicao.className = "user-edicao";
+        edicao.hidden = true;
+        edicao.noValidate = true;
+        const idBase = "ed-" + u.user_id;
+        edicao.innerHTML = `
+            <div><label for="${idBase}-nome">Nome</label>
+                <input class="wt-input" id="${idBase}-nome" maxlength="80"></div>
+            <div><label for="${idBase}-email">E-mail</label>
+                <input class="wt-input" id="${idBase}-email" type="email" aria-describedby="${idBase}-email-erro">
+                <p class="field-error" id="${idBase}-email-erro" hidden></p></div>
+            <div><label for="${idBase}-ra">RA</label>
+                <input class="wt-input" id="${idBase}-ra" inputmode="numeric" maxlength="12"></div>
+            <div class="user-edicao__botoes">
+                <button class="button button--primary button--small" type="submit">Salvar dados</button>
+                <button class="button button--outline button--small" type="button" data-cancelar>Cancelar</button>
+            </div>`;
+        edicao.querySelector(`#${idBase}-nome`).value = u.nome || "";
+        edicao.querySelector(`#${idBase}-email`).value = u.email;
+        edicao.querySelector(`#${idBase}-ra`).value = u.ra || "";
+
+        edicao.querySelector("[data-cancelar]").addEventListener("click", () => { edicao.hidden = true; });
+        edicao.addEventListener("submit", async ev => {
+            ev.preventDefault();
+            const campoEmail = edicao.querySelector(`#${idBase}-email`);
+            const erros = validarCampos([
+                { campo: campoEmail, regra: v => emailValido(v), mensagem: "Digite um e-mail válido." }
+            ]);
+            if (erros > 0) return;
+
+            const { data, error } = await sb.functions.invoke("admin-contas", {
+                body: {
+                    acao: "editar",
+                    user_id: u.user_id,
+                    email: campoEmail.value.trim(),
+                    nome: edicao.querySelector(`#${idBase}-nome`).value.trim(),
+                    ra: edicao.querySelector(`#${idBase}-ra`).value.trim()
+                }
+            });
+            if (error || !data || !data.ok) {
+                mostrarErro(campoEmail, await explicarErroFuncao(error, data) || "Não foi possível salvar.");
+                return;
+            }
+            carregarUsuarios();
+        });
+
+        linha.append(topo, perms, edicao);
         ajustarPermissoes(linha);
         return linha;
     }
@@ -249,6 +310,38 @@ document.addEventListener("admin-pronto", evento => {
             statusLinha.textContent = ok
                 ? "✓ Senha voltou para Mack@ + RA. Ela troca no próximo login."
                 : (await explicarErroFuncao(error, data) || "Não foi possível agora. Tente de novo.");
+            return;
+        }
+
+        // Editar dados: abre/fecha o formulário da linha
+        if (evento.target.closest("[data-editar]")) {
+            const form = linhaClicada.querySelector(".user-edicao");
+            form.hidden = !form.hidden;
+            if (!form.hidden) form.querySelector("input").focus();
+            return;
+        }
+
+        // Excluir conta: pede confirmação com um segundo clique
+        const btnExcluir = evento.target.closest("[data-excluir]");
+        if (btnExcluir) {
+            const statusLinha = linhaClicada.querySelector("[data-status]");
+            if (!btnExcluir.dataset.confirmar) {
+                btnExcluir.dataset.confirmar = "1";
+                btnExcluir.textContent = "Clique de novo para excluir";
+                statusLinha.className = "admin-small imp-erro";
+                statusLinha.textContent = "Atenção: apaga a conta, o progresso nos cursos, as entregas e as horas dela.";
+                return;
+            }
+            btnExcluir.disabled = true;
+            const { data, error } = await sb.functions.invoke("admin-contas", {
+                body: { acao: "excluir", user_id: linhaClicada.dataset.user }
+            });
+            if (error || !data || !data.ok) {
+                btnExcluir.disabled = false;
+                statusLinha.textContent = await explicarErroFuncao(error, data) || "Não foi possível excluir.";
+                return;
+            }
+            carregarUsuarios();
             return;
         }
 

@@ -14,6 +14,10 @@
 //       Quem já tem conta é pulada (não cadastra de novo).
 //   { acao: "resetar", user_id }
 //       Volta a senha da pessoa para a inicial.
+//   { acao: "editar", user_id, email, nome, ra }
+//       Corrige e-mail, nome e RA (ex.: e-mail digitado errado no formulário).
+//   { acao: "excluir", user_id }
+//       Apaga a conta (não deixa a admin apagar a própria conta).
 //
 // Senha inicial: "Mack@" + os 4 últimos números do RA (ex.: Mack@1234).
 // Nos dois casos a pessoa precisa trocar a senha no próximo login.
@@ -148,6 +152,47 @@ Deno.serve(async (req) => {
         if (error) return resposta({ erro: "Não foi possível redefinir a senha." }, 500);
 
         await admin.from("perfis").update({ trocar_senha: true }).eq("user_id", alvo.user_id);
+        return resposta({ ok: true });
+    }
+
+    // 4) Corrigir os dados da conta (e-mail, nome e RA) — ex.: e-mail digitado errado no formulário
+    if (corpo.acao === "editar") {
+        const { data: alvo } = await admin.from("perfis").select("user_id, email").eq("user_id", corpo.user_id).maybeSingle();
+        if (!alvo) return resposta({ erro: "Pessoa não encontrada." }, 404);
+
+        const novoEmail = String(corpo.email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novoEmail)) return resposta({ erro: "E-mail inválido." }, 400);
+
+        if (novoEmail !== alvo.email) {
+            const { data: outro } = await admin.from("perfis").select("user_id").eq("email", novoEmail).maybeSingle();
+            if (outro) return resposta({ erro: "Já existe outra conta com esse e-mail." }, 400);
+
+            const { error } = await admin.auth.admin.updateUserById(alvo.user_id, { email: novoEmail, email_confirm: true });
+            if (error) return resposta({ erro: "Não foi possível trocar o e-mail: " + error.message }, 500);
+            await admin.from("pre_cadastros").update({ email: novoEmail }).eq("email", alvo.email);
+        }
+
+        const ra = String(corpo.ra || "").replace(/\D/g, "") || null;
+        await admin.from("perfis").update({
+            email: novoEmail,
+            nome: String(corpo.nome || "").trim().slice(0, 80),
+            ra,
+        }).eq("user_id", alvo.user_id);
+        return resposta({ ok: true });
+    }
+
+    // 5) Excluir a conta (apaga também o progresso, entregas e horas da pessoa)
+    if (corpo.acao === "excluir") {
+        if (corpo.user_id === user.id) return resposta({ erro: "Você não pode excluir a sua própria conta." }, 400);
+
+        const { data: alvo } = await admin.from("perfis").select("user_id, email, papel").eq("user_id", corpo.user_id).maybeSingle();
+        if (!alvo) return resposta({ erro: "Pessoa não encontrada." }, 404);
+
+        const { error } = await admin.auth.admin.deleteUser(alvo.user_id);
+        if (error) return resposta({ erro: "Não foi possível excluir: " + error.message }, 500);
+
+        // Tira também do pré-cadastro, para a pessoa poder ser importada de novo do zero
+        await admin.from("pre_cadastros").delete().eq("email", alvo.email);
         return resposta({ ok: true });
     }
 
