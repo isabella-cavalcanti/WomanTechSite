@@ -601,3 +601,38 @@ html[data-contraste="alto"] :is(.lesson-list, .question-bank) li {
     margin: 10px 0 0;
     padding-left: 20px
 }
+
+
+.nova-trilha {
+    margin-top: 12px;
+    padding: 4px 14px 14px;
+    border: 1px dashed var(--secondary);
+    border-radius: 10px;
+    background: var(--surface-soft)
+}
+
+.lesson-list li .lesson-acoes {
+    display: flex;
+    gap: 6px
+}
+
+.lesson-list li small {
+    display: block;
+    color: var(--muted);
+    font-size: .75rem
+}
+
+.link-mini {
+    padding: 0;
+    border: 0;
+    color: var(--primary);
+    background: none;
+    font-size: .75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer
+}
+
+.link-mini--perigo {
+    color: var(--error)
+}

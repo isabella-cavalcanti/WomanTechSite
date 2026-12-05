@@ -273,6 +273,54 @@ create policy "admins apagam fotos" on storage.objects
     for delete to authenticated
     using (bucket_id = 'projetos' and public.tem_permissao('publicar_projetos'));
 
+-- 2b) Cursos: trilhas e aulas -------------------------------------
+-- A coordenação (ou quem tem a permissão "Postar aulas") cria trilhas
+-- e posta aulas. Aula em rascunho só aparece para quem posta.
+create table if not exists public.trilhas (
+    id          uuid primary key default gen_random_uuid(),
+    nome        text not null unique check (length(trim(nome)) between 3 and 80),
+    descricao   text not null default '' check (length(descricao) <= 600),
+    criada_em   timestamptz not null default now()
+);
+
+create table if not exists public.aulas (
+    id          uuid primary key default gen_random_uuid(),
+    trilha_id   uuid not null references public.trilhas(id) on delete cascade,
+    nivel       text not null check (nivel in ('iniciante', 'intermediario', 'avancado')),
+    titulo      text not null check (length(trim(titulo)) between 3 and 120),
+    video_url   text check (video_url is null or video_url ~ '^https://(www\.)?(youtube\.com|youtu\.be)/'),
+    descricao   text not null default '' check (length(descricao) <= 2000),
+    material_url text check (material_url is null or material_url ~ '^https://'),
+    publicada   boolean not null default false,
+    criada_em   timestamptz not null default now()
+);
+
+alter table public.trilhas enable row level security;
+alter table public.aulas   enable row level security;
+
+-- Qualquer pessoa vê a lista de trilhas
+drop policy if exists "todos veem as trilhas" on public.trilhas;
+create policy "todos veem as trilhas" on public.trilhas
+    for select to anon, authenticated using (true);
+
+drop policy if exists "quem posta aulas cuida das trilhas" on public.trilhas;
+create policy "quem posta aulas cuida das trilhas" on public.trilhas
+    for all to authenticated
+    using (public.tem_permissao('postar_aulas'))
+    with check (public.tem_permissao('postar_aulas'));
+
+-- Aulas publicadas: quem tem conta vê. Rascunhos: só quem posta.
+drop policy if exists "contas veem aulas publicadas" on public.aulas;
+create policy "contas veem aulas publicadas" on public.aulas
+    for select to authenticated
+    using (publicada or public.tem_permissao('postar_aulas'));
+
+drop policy if exists "quem posta aulas cuida das aulas" on public.aulas;
+create policy "quem posta aulas cuida das aulas" on public.aulas
+    for all to authenticated
+    using (public.tem_permissao('postar_aulas'))
+    with check (public.tem_permissao('postar_aulas'));
+
 -- 3b) Acesso da API às tabelas ----------------------------------
 -- Projetos novos do Supabase podem vir sem acesso automático às tabelas.
 -- Estas linhas liberam o acesso; quem decide O QUE cada pessoa vê
@@ -282,6 +330,9 @@ grant select, update on public.perfis to authenticated;
 grant select, insert, update, delete on public.pre_cadastros to authenticated;
 grant select on public.projetos to anon, authenticated;
 grant insert, update, delete on public.projetos to authenticated;
+grant select on public.trilhas to anon, authenticated;
+grant insert, update, delete on public.trilhas to authenticated;
+grant select, insert, update, delete on public.aulas to authenticated;
 grant execute on function public.nivel_do_papel(text) to anon, authenticated;
 grant execute on function public.meu_nivel() to anon, authenticated;
 grant execute on function public.eh_admin() to anon, authenticated;

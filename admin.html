@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/certificado.css">
-    <link rel="stylesheet" href="css/admin.css?v=2">
+    <link rel="stylesheet" href="css/admin.css?v=3">
     <script src="js/acessibilidade.js"></script>
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -23,6 +23,7 @@
     <script src="js/script.js" defer></script>
     <script src="js/admin.js?v=2" defer></script>
     <script src="js/admin-usuarios.js?v=2" defer></script>
+    <script src="js/admin-aulas.js" defer></script>
 </head>
 
 <body class="admin-page">
@@ -75,17 +76,70 @@
             <!-- ================= POSTAR AULA ================= -->
             <section class="admin-view" id="view-postar" hidden>
                 <h1>Postar aula</h1>
-                <p class="admin-sub">Adicione vídeo, descrição e materiais a uma trilha.</p>
+                <p class="admin-sub">Escolha uma trilha (ou crie uma nova) e adicione as aulas de cada nível.</p>
 
-                <div class="wt-card admin-embreve">
-                    <span class="admin-embreve__icone" aria-hidden="true">◷</span>
-                    <h2>Em breve</h2>
-                    <p>Esta tela será liberada junto com a criação das trilhas no banco (próxima fase do site).</p>
-                    <ul>
-                        <li>Escolher trilha e nível (Iniciante, Intermediário ou Avançado)</li>
-                        <li>Link do vídeo no YouTube (não listado) e descrição</li>
-                        <li>Materiais de apoio em PDF ou slides</li>
-                    </ul>
+                <div class="admin-two-cols">
+                    <form class="wt-card admin-form" id="form-aula" novalidate>
+                        <div class="form-row">
+                            <div>
+                                <label for="aula-trilha">Trilha</label>
+                                <select class="wt-input" id="aula-trilha" aria-describedby="aula-trilha-erro">
+                                    <option value="">Carregando...</option>
+                                </select>
+                                <p class="field-error" id="aula-trilha-erro" hidden></p>
+                            </div>
+                            <div>
+                                <label for="aula-nivel">Nível</label>
+                                <select class="wt-input" id="aula-nivel">
+                                    <option value="iniciante">Iniciante</option>
+                                    <option value="intermediario">Intermediário</option>
+                                    <option value="avancado">Avançado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Aparece quando escolhe "+ Criar nova trilha" -->
+                        <div class="nova-trilha" id="nova-trilha" hidden>
+                            <label for="nova-trilha-nome">Nome da nova trilha</label>
+                            <input class="wt-input" id="nova-trilha-nome" type="text" maxlength="80"
+                                placeholder="Ex.: Criando sites (com e sem IA)" aria-describedby="nova-trilha-nome-erro">
+                            <p class="field-error" id="nova-trilha-nome-erro" hidden></p>
+                            <label for="nova-trilha-desc">Descrição da trilha (opcional)</label>
+                            <textarea class="wt-input" id="nova-trilha-desc" rows="2" maxlength="600"
+                                placeholder="O que a aluna vai aprender nessa trilha"></textarea>
+                        </div>
+
+                        <label for="aula-titulo">Título da aula</label>
+                        <input class="wt-input" id="aula-titulo" type="text" maxlength="120"
+                            placeholder="Ex.: Layout responsivo" aria-describedby="aula-titulo-erro">
+                        <p class="field-error" id="aula-titulo-erro" hidden></p>
+
+                        <label for="aula-video">Link do vídeo (YouTube, não listado)</label>
+                        <input class="wt-input" id="aula-video" type="url" placeholder="https://youtu.be/..."
+                            aria-describedby="aula-video-erro">
+                        <p class="field-error" id="aula-video-erro" hidden></p>
+
+                        <label for="aula-descricao">Descrição</label>
+                        <textarea class="wt-input" id="aula-descricao" rows="3" maxlength="2000"
+                            placeholder="Resumo do que a aluna vai aprender..."></textarea>
+
+                        <label for="aula-material">Link do material de apoio (opcional)</label>
+                        <input class="wt-input" id="aula-material" type="url"
+                            placeholder="https://drive.google.com/..." aria-describedby="aula-material-erro">
+                        <p class="field-error" id="aula-material-erro" hidden></p>
+
+                        <div class="form-actions">
+                            <button class="button button--outline" type="button" id="aula-rascunho">Salvar rascunho</button>
+                            <button class="button button--primary" type="submit" id="aula-publicar">Publicar aula</button>
+                        </div>
+                        <div class="form-status" id="aula-status" role="status" aria-live="polite" hidden></div>
+                    </form>
+
+                    <aside class="wt-card">
+                        <h2 class="admin-card-title">Aulas desta trilha</h2>
+                        <p class="admin-small" id="aulas-resumo">Escolha uma trilha para ver as aulas.</p>
+                        <ol class="lesson-list" id="lista-aulas"></ol>
+                    </aside>
                 </div>
             </section>
 

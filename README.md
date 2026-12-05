@@ -24,7 +24,7 @@ Site publicado: https://isabella-cavalcanti.github.io/WomanTechSite/
 | Entrar | `entrar.html` | Login único, esqueci minha senha, troca de senha |
 | Cadastre-se | `cadastro.html` | Cadastro de **alunas** (menores de 18 com e-mail do responsável) |
 | Minha área | `area.html` | Mostra só o que o papel e as permissões da pessoa liberam |
-| Painel da coordenação | `admin.html` | Estatísticas, postar aula, montar prova, **Usuários** e **Importar integrantes** |
+| Painel da coordenação | `admin.html` | **Postar aula** (escolher ou criar trilha), **Usuários** e **Importar integrantes**; Estatísticas e Montar prova em breve |
 | Prova final | `prova.html` | Prova com questões sorteadas, cronômetro e tela cheia |
 
 Todas as páginas têm o botão de acessibilidade (modo escuro, contraste alto, tamanho do texto) e o VLibras.
@@ -120,7 +120,7 @@ aparecer no código do site.
 
 - E-books: as capas e os PDFs ainda são lidos do site antigo (womantech-iota.vercel.app). Ao copiar
   `assets/image` e `assets/arqs` para cá, troque os links em `materiais.html`.
-- Estatísticas, aulas, provas e certificados do painel ainda usam dados de exemplo (as tabelas dos cursos são a próxima fase).
+- Próxima fase dos cursos: página para a aluna assistir às aulas, Estatísticas, Montar prova e certificados (as trilhas e aulas já ficam no banco).
 - O logo novo (perfil de mulher com circuitos) ainda aguarda aprovação; para voltar ao antigo, troque as imagens
   `assets/icones/logo-womantech*.png`.
 
