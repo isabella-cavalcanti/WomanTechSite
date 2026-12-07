@@ -384,3 +384,34 @@ html[data-contraste="alto"] .avatar--add {
     color: #000;
     background: #fff
 }
+
+/* VLibras sempre por cima do menu do site */
+div[vw] {
+    z-index: 2147483000 !important
+}
+
+/* Nosso botão para fechar o VLibras (aparece só quando ele está aberto) */
+.fechar-libras {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    z-index: 2147483647;
+    padding: 12px 22px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    background: #1d1220;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    font: 700 1rem "PT Sans", Arial, sans-serif;
+    cursor: pointer;
+    transform: translateX(-50%)
+}
+
+.fechar-libras[hidden] {
+    display: none
+}
+
+.fechar-libras:focus-visible {
+    outline: 3px solid #ffd54a;
+    outline-offset: 2px
+}

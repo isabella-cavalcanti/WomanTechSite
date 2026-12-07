@@ -168,4 +168,36 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     document.body.appendChild(vlibras);
 
+    // Botão nosso para FECHAR o VLibras. No celular, o "X" do próprio VLibras às vezes
+    // fica escondido; este botão aparece embaixo, no meio da tela, sempre que ele abre.
+    const fecharLibras = document.createElement("button");
+    fecharLibras.type = "button";
+    fecharLibras.className = "fechar-libras";
+    fecharLibras.textContent = "✕ Fechar Libras";
+    fecharLibras.hidden = true;
+    document.body.appendChild(fecharLibras);
+
+    function librasAberto() {
+        const janela = vlibras.querySelector("[vw-plugin-wrapper]");
+        return !!(janela && janela.classList.contains("active"));
+    }
+
+    function fecharVlibras() {
+        // Tenta o botão de fechar do próprio VLibras; se não achar, fecha "na mão".
+        const xDoVlibras = vlibras.querySelector(".vpw-settings-btn-close, [vp-close-button], .vp-close-button");
+        if (xDoVlibras) xDoVlibras.click();
+        vlibras.querySelector("[vw-plugin-wrapper]").classList.remove("active");
+        vlibras.querySelector("[vw-access-button]").classList.add("active");
+        fecharLibras.hidden = true;
+    }
+
+    fecharLibras.addEventListener("click", fecharVlibras);
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && librasAberto()) fecharVlibras();
+    });
+
+    // Mostra o botão só quando o VLibras está aberto
+    new MutationObserver(() => { fecharLibras.hidden = !librasAberto(); })
+        .observe(vlibras, { attributes: true, subtree: true, attributeFilter: ["class"] });
+
 });
