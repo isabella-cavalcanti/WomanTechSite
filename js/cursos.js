@@ -14,13 +14,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const grade = document.getElementById("lista-cursos");
     const logada = !!(await Auth.perfil());
 
-    if (logada) {
-        document.querySelectorAll('.courses-banner__actions a[href="cadastro.html"]').forEach(link => {
-            link.href = "area.html";
-            link.textContent = "Minha área";
-        });
-    }
-
     data.forEach(trilha => {
         const ordem = ["iniciante", "intermediario", "avancado"];
         const niveis = ordem.filter(n => (trilha.niveis || []).includes(n));
