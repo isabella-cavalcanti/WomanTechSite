@@ -66,12 +66,6 @@
     font-size: .82rem
 }
 
-.login-intro li {
-    display: flex;
-    align-items: center;
-    gap: 8px
-}
-
 .login-form-panel {
     display: flex;
     flex-direction: column;
@@ -401,32 +395,4 @@ html[data-tema="escuro"] .data-nasc select {
 
 html[data-contraste="alto"] .data-nasc select {
     border: 2px solid #000
-}
-
-/* Botão de mostrar/ocultar senha */
-.senha-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.senha-wrap input {
-    width: 100%;
-    padding-right: 44px;
-}
-
-.btn-ver-senha {
-    position: absolute;
-    right: 8px;
-    padding: 4px 8px;
-    border: 0;
-    border-radius: 6px;
-    color: var(--primary);
-    background: transparent;
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
-.btn-ver-senha:hover {
-    background: var(--surface-soft);
 }

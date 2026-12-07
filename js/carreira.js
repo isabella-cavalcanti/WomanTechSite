@@ -6,15 +6,7 @@
 const NOMES_NIVEL = { aprendiz: "Aprendiz", estagio: "Estágio", junior: "Júnior", pleno: "Pleno", senior: "Sênior" };
 const NOMES_AREA = { dev: "Dev", dados: "Dados", infra: "Infra", seguranca: "Segurança", ux: "UX", produto: "Produto", suporte: "Suporte" };
 const NOMES_MODALIDADE = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial" };
-const ICONES_AREA = {
-    dev: "code-2",
-    dados: "bar-chart-3",
-    infra: "server",
-    seguranca: "shield-check",
-    ux: "pen-tool",
-    produto: "layers",
-    suporte: "headphones"
-};
+const ICONES_AREA = { dev: "</>", dados: "▥", infra: "▦", seguranca: "♢", ux: "✎", produto: "◇", suporte: "☏" };
 const ORDEM_NIVEL = { aprendiz: 1, estagio: 2, junior: 3, pleno: 4, senior: 5 };
 
 let vagas = [];
@@ -38,7 +30,7 @@ function cartaoVaga(v) {
 
     return `
         <article class="job-card">
-            <div class="job-icon" aria-hidden="true"><i data-lucide="${ICONES_AREA[v.area] || "briefcase"}" width="20" height="20"></i></div>
+            <div class="job-icon" aria-hidden="true">${escapar(ICONES_AREA[v.area] || "★")}</div>
             <div class="job-main">
                 <h3>${escapar(v.titulo)}</h3>
                 <p class="job-company">${escapar(v.empresa)} <span>•</span> ${NOMES_MODALIDADE[v.modalidade]}${local} <span>•</span> ${NOMES_AREA[v.area]}</p>

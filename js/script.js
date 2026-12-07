@@ -78,40 +78,29 @@ function validarCampos(lista, resumo) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Carrega o cabeçalho e o rodapé compartilhados entre as páginas (com cache na sessão).
+    // Carrega o cabeçalho e o rodapé compartilhados entre as páginas.
     async function loadPartial(id, path) {
         const target = document.getElementById(id);
-        if (!target) return;
 
-        const cacheKey = "wt-partial:" + path;
-        try {
-            const cached = sessionStorage.getItem(cacheKey);
-            if (cached) {
-                target.innerHTML = cached;
-                return;
-            }
-        } catch (e) { /* modo privado sem sessionStorage */ }
+        if (!target) return;
 
         try {
             const response = await fetch(path);
+
             if (!response.ok) {
                 throw new Error(`Falha ao carregar ${path}`);
             }
 
-            const html = await response.text();
-            target.innerHTML = html;
-
-            try {
-                sessionStorage.setItem(cacheKey, html);
-            } catch (e) { /* ignora limite de armazenamento */ }
+            target.innerHTML = await response.text();
         } catch (error) {
             console.error(error);
+
             target.innerHTML = `
-                <p class="load-error">
-                    Não foi possível carregar este componente.
-                    Abra o projeto usando o Live Server do VS Code.
-                </p>
-            `;
+        <p class="load-error">
+          Não foi possível carregar este componente.
+          Abra o projeto usando o Live Server do VS Code.
+        </p>
+      `;
         }
     }
 
@@ -140,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             for (let i = 0; i < localStorage.length; i++) {
                 const chave = localStorage.key(i);
-                if (chave && chave.startsWith("sb-") && chave.endsWith("-auth-token")) logada = true;
+                if (chave.startsWith("sb-") && chave.endsWith("-auth-token")) logada = true;
             }
         } catch (erro) {
             logada = false;
@@ -149,69 +138,74 @@ document.addEventListener("DOMContentLoaded", () => {
         const botaoEntrar = document.querySelector(".nav-login");
         if (logada && botaoEntrar) {
             botaoEntrar.href = "area.html";
-            botaoEntrar.innerHTML = '<i data-lucide="user" width="16" height="16" aria-hidden="true"></i> Minha área';
+            botaoEntrar.innerHTML = '<span aria-hidden="true">♙</span> Minha área';
             if (location.pathname.endsWith("area.html")) botaoEntrar.setAttribute("aria-current", "page");
         }
 
         // Atualiza o ano do rodapé.
         const year = document.getElementById("current-year");
+
         if (year) {
             year.textContent = new Date().getFullYear();
         }
     });
 
-    // =========================================================
-    // ÍCONES LUCIDE (inicializa e observa elementos dinâmicos)
-    // =========================================================
-    function atualizarIcones() {
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    }
-
-    atualizarIcones();
-
-    // Reaplica automaticamente quando vagas, projetos ou o menu carregam na tela
-    const observadorIcones = new MutationObserver(() => atualizarIcones());
-    observadorIcones.observe(document.body, { childList: true, subtree: true });
-
     // Menu responsivo.
+    // A delegação permite que o clique funcione mesmo depois
+    // que o cabeçalho for carregado com fetch().
     document.addEventListener("click", event => {
-        const target = event.target instanceof Element ? event.target : null;
+        const target =
+            event.target instanceof Element ? event.target : null;
+
         if (!target) return;
 
         const toggle = target.closest(".menu-toggle");
 
         if (toggle) {
             const controlledId = toggle.getAttribute("aria-controls");
+
             const nav =
                 (controlledId && document.getElementById(controlledId)) ||
                 toggle.parentElement?.querySelector(".site-nav") ||
                 document.querySelector(".site-nav");
 
             if (!nav) {
-                console.error("Menu WomanTech: navegação .site-nav não encontrada.");
+                console.error(
+                    "Menu WomanTech: navegação .site-nav não encontrada."
+                );
                 return;
             }
 
             const isOpen = !nav.classList.contains("is-open");
+
             nav.classList.toggle("is-open", isOpen);
+
             toggle.setAttribute("aria-expanded", String(isOpen));
+
             toggle.setAttribute(
                 "aria-label",
-                isOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"
+                isOpen
+                    ? "Fechar menu de navegação"
+                    : "Abrir menu de navegação"
             );
+
             return;
         }
 
         // Fecha o menu quando uma opção é selecionada.
         const navLink = target.closest(".site-nav a");
+
         if (navLink) {
             const nav = navLink.closest(".site-nav");
             const toggleButton = document.querySelector(".menu-toggle");
+
             nav?.classList.remove("is-open");
+
             toggleButton?.setAttribute("aria-expanded", "false");
-            toggleButton?.setAttribute("aria-label", "Abrir menu de navegação");
+            toggleButton?.setAttribute(
+                "aria-label",
+                "Abrir menu de navegação"
+            );
         }
     });
 
@@ -221,9 +215,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const nav = document.querySelector(".site-nav");
         const toggle = document.querySelector(".menu-toggle");
+
         nav?.classList.remove("is-open");
+
         toggle?.setAttribute("aria-expanded", "false");
-        toggle?.setAttribute("aria-label", "Abrir menu de navegação");
+        toggle?.setAttribute(
+            "aria-label",
+            "Abrir menu de navegação"
+        );
     });
 
     // =========================================================
@@ -248,18 +247,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
         teamCards.forEach(card => {
             const category = card.dataset.teamCategory;
+            // Uma pessoa pode ter vários semestres: data-semester="2026-1 2026-2"
             const semestres = (card.dataset.semester || "all").split(" ");
             const ehPessoa = (card.classList.contains("person-card") &&
                 !card.classList.contains("person-card--new")) ||
                 card.classList.contains("professoras-card");
+            // "Já passaram por aqui" = quem não está no semestre atual
             const jaPassou = ehPessoa && !semestres.includes(SEMESTRE_ATUAL_EQUIPE);
 
             const categoryOk =
                 selectedTeamCategory === "all" ||
                 category === selectedTeamCategory ||
                 (selectedTeamCategory === "former" && jaPassou) ||
-                (selectedTeamCategory === "bolsistas" && category === "voluntarias");
+                (
+                    selectedTeamCategory === "bolsistas" &&
+                    category === "voluntarias"
+                );
 
+            // data-semester="all" = está em todos os semestres (a coordenação)
             const semesterOk =
                 semester === "all" ||
                 semestres.includes("all") ||
@@ -282,7 +287,11 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 count.textContent =
                     `${visiblePeople.length} ` +
-                    (visiblePeople.length === 1 ? "integrante" : "integrantes");
+                    (
+                        visiblePeople.length === 1
+                            ? "integrante"
+                            : "integrantes"
+                    );
             }
         }
     }
@@ -291,13 +300,18 @@ document.addEventListener("DOMContentLoaded", () => {
         button.addEventListener("click", () => {
             selectedTeamCategory = button.dataset.teamCategory;
 
-            if (selectedTeamCategory === "former" && teamSemester) {
+            if (
+                selectedTeamCategory === "former" &&
+                teamSemester
+            ) {
                 teamSemester.value = "all";
             }
 
             teamCategoryButtons.forEach(item => {
                 const active = item === button;
+
                 item.classList.toggle("is-active", active);
+
                 item.setAttribute("aria-pressed", String(active));
             });
 
@@ -311,31 +325,78 @@ document.addEventListener("DOMContentLoaded", () => {
         filterTeam();
     }
 
-    // =========================================================
-    // BOTÃO DE VER / OCULTAR SENHA (Login e Cadastro)
-    // =========================================================
-    document.querySelectorAll('input[type="password"]').forEach(campo => {
-        const wrap = document.createElement("div");
-        wrap.className = "senha-wrap";
-        campo.parentNode.insertBefore(wrap, campo);
-        wrap.appendChild(campo);
+    // Os filtros de Projetos & Eventos agora ficam em js/projetos.js
+    // (a página também mostra os projetos publicados pelo site).
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-ver-senha";
-        btn.textContent = "Ver";
-        btn.setAttribute("aria-label", "Mostrar senha");
-        btn.setAttribute("aria-pressed", "false");
+    // =========================================================
+    // BUSCA E FILTROS DOS CURSOS
+    // =========================================================
 
-        btn.addEventListener("click", () => {
-            const mostrar = campo.type === "password";
-            campo.type = mostrar ? "text" : "password";
-            btn.textContent = mostrar ? "Ocultar" : "Ver";
-            btn.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
-            btn.setAttribute("aria-pressed", String(mostrar));
+    const courseSearch = document.getElementById("course-search");
+
+    const courseCards = [
+        ...document.querySelectorAll("#course-grid .course-card")
+    ];
+
+    const courseLevelButtons = document.querySelectorAll(
+        "[data-course-level]"
+    );
+
+    let selectedCourseLevel = "all";
+
+    function filterCourses() {
+        const query = (courseSearch?.value || "")
+            .trim()
+            .toLocaleLowerCase("pt-BR");
+
+        courseCards.forEach(card => {
+            const levels = (card.dataset.courseLevels || "")
+                .split(" ");
+
+            const text = (
+                `${card.dataset.courseSearch || ""} ${card.innerText}`
+            ).toLocaleLowerCase("pt-BR");
+
+            const levelOk =
+                selectedCourseLevel === "all" ||
+                levels.includes(selectedCourseLevel);
+
+            card.hidden = !(levelOk && text.includes(query));
         });
 
-        wrap.appendChild(btn);
+        const hasVisibleCourses = courseCards.some(
+            card => !card.hidden
+        );
+
+        const empty = document.getElementById("course-empty");
+
+        if (empty) {
+            empty.hidden = hasVisibleCourses;
+        }
+    }
+
+    courseSearch?.addEventListener("input", filterCourses);
+
+    courseLevelButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            selectedCourseLevel = button.dataset.courseLevel;
+
+            courseLevelButtons.forEach(item => {
+                const active = item === button;
+
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-pressed", String(active));
+            });
+
+            filterCourses();
+        });
     });
+
+    if (courseCards.length) {
+        filterCourses();
+    }
+
+    // O portal de carreira agora fica em js/carreira.js (lê as vagas do banco).
+
 
 });

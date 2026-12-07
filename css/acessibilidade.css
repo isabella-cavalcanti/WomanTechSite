@@ -12,13 +12,12 @@ html[data-fonte="1"] { font-size: 112.5% }
 html[data-fonte="2"] { font-size: 125% }
 html[data-fonte="3"] { font-size: 137.5% }
 
-/* ---------- Botão flutuante e painel (canto inferior direito, acima do VLibras) ---------- */
+/* ---------- Botão flutuante e painel ---------- */
 .a11y-widget {
     position: fixed;
-    right: 16px;
-    bottom: 76px;
-    top: auto;
-    z-index: 2147482999;
+    right: 12px;
+    top: calc(50% - 76px);
+    z-index: 60
 }
 
 .a11y-toggle {
@@ -32,14 +31,13 @@ html[data-fonte="3"] { font-size: 137.5% }
     background: var(--surface);
     box-shadow: 0 4px 14px rgba(40, 15, 35, .18);
     font-size: 1.45rem;
-    line-height: 1;
+    line-height: 1
 }
 
 .a11y-panel {
     position: absolute;
     right: 56px;
-    bottom: 0;
-    top: auto;
+    top: 0;
     display: grid;
     gap: 8px;
     width: 230px;
@@ -48,7 +46,7 @@ html[data-fonte="3"] { font-size: 137.5% }
     border-radius: 14px;
     color: var(--body-text);
     background: var(--surface);
-    box-shadow: 0 10px 30px rgba(40, 15, 35, .2);
+    box-shadow: 0 10px 30px rgba(40, 15, 35, .2)
 }
 
 .a11y-panel__title {
@@ -103,6 +101,19 @@ html[data-fonte="3"] { font-size: 137.5% }
 .a11y-reset {
     text-align: center;
     font-size: .8rem
+}
+
+@media (max-width: 600px) {
+    .a11y-widget {
+        top: auto;
+        bottom: 90px;
+        right: 10px
+    }
+
+    .a11y-panel {
+        top: auto;
+        bottom: 0
+    }
 }
 
 /* =========================================================
@@ -374,13 +385,9 @@ html[data-contraste="alto"] .avatar--add {
     background: #fff
 }
 
-/* VLibras fixo no canto inferior direito, logo abaixo do botão de acessibilidade */
+/* VLibras sempre por cima do menu do site */
 div[vw] {
-    top: auto !important;
-    bottom: 16px !important;
-    right: 16px !important;
-    transform: none !important;
-    z-index: 2147483000 !important;
+    z-index: 2147483000 !important
 }
 
 /* Nosso botão para fechar o VLibras (aparece só quando ele está aberto) */
