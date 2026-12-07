@@ -12,8 +12,14 @@ document.addEventListener("portal-pronto", () => {
     const busca = document.getElementById("acervo-busca");
     const tipo = document.getElementById("acervo-tipo");
     const NOMES_TIPO = { slides: "Slides", ebook: "E-book", video: "Vídeo", documento: "Documento", imagem: "Imagem", outro: "Outro" };
-    const ICONES_TIPO = { slides: "▭", ebook: "▤", video: "▶", documento: "☰", imagem: "◩", outro: "✦" };
-    let itens = [];
+    const ICONES_TIPO = {
+        slides: "presentation",
+        ebook: "book-open",
+        video: "play-circle",
+        documento: "file-text",
+        imagem: "image",
+        outro: "folder"
+    };
 
     document.getElementById("acervo-semestre").value = semestreAtual();
 
@@ -71,7 +77,7 @@ document.addEventListener("portal-pronto", () => {
             const card = document.createElement("article");
             card.className = "wt-card acervo-item";
             card.innerHTML = `
-                <span class="acervo-icone" aria-hidden="true">${ICONES_TIPO[item.tipo]}</span>
+                <span class="acervo-icone" aria-hidden="true"><i data-lucide="${ICONES_TIPO[item.tipo] || "folder"}" width="20" height="20"></i></span>
                 <div>
                     <small>${NOMES_TIPO[item.tipo]}${item.semestre ? " · " + escapar(item.semestre) : ""}${item.grupo ? " · " + escapar(item.grupo) : ""}</small>
                     <h3><a href="${escapar(item.link)}" target="_blank" rel="noopener noreferrer">${escapar(item.titulo)}</a></h3>
