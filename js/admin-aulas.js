@@ -1,21 +1,20 @@
 // =========================================================
-// PAINEL DA COORDENAÇÃO — aba "Aulas e trilhas"
-// Cria trilhas (cursos) e aulas (vídeo do YouTube + material no Drive).
+// PAINEL — aba "Postar aula"
+// Escolher uma trilha que já existe OU criar uma nova, e postar aulas.
 // Quem pode: admin ou quem tem a permissão "Postar aulas".
+// Usa: Auth (auth.js), validarCampos() e mostrarErro() (script.js)
 // =========================================================
 
-document.addEventListener("admin-pronto", () => {
-    const sb = Auth.sb;
-    const NOMES_NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
+const NOVA_TRILHA = "__nova__";
+const NOMES_NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
 
-    const selTrilha = document.getElementById("aula-trilha");
-    const boxNovaTrilha = document.getElementById("box-nova-trilha");
-    const lista = document.getElementById("lista-aulas");
+document.addEventListener("admin-pronto", evento => {
+    const eu = evento.detail;
     const status = document.getElementById("aula-status");
-    const form = document.getElementById("form-aula");
-
-    let trilhas = [];
-    let editandoId = null;
+    const selTrilha = document.getElementById("aula-trilha");
+    const selNivel = document.getElementById("aula-nivel");
+    const lista = document.getElementById("lista-aulas");
+    const resumo = document.getElementById("aulas-resumo");
 
     function mostrarStatus(texto, ok) {
         status.textContent = texto;
@@ -23,189 +22,222 @@ document.addEventListener("admin-pronto", () => {
         status.hidden = false;
     }
 
-    // ---------- Carrega trilhas nos dois <select> (Aulas e Montar prova) ----------
-    async function carregarTrilhas(selecionar) {
-        const { data } = await sb.from("trilhas").select("*").order("criada_em");
-        trilhas = data || [];
+    if (!Auth.configurado || !Auth.pode(eu, { permissao: "postar_aulas" })) {
+        selTrilha.innerHTML = '<option value="">—</option>';
+        document.getElementById("aula-publicar").disabled = true;
+        document.getElementById("aula-rascunho").disabled = true;
+        mostrarStatus(Auth.configurado
+            ? "Você não tem a permissão Postar aulas."
+            : "Esta aba precisa do Supabase conectado (js/config.js).", false);
+        return;
+    }
 
-        const provaTrilha = document.getElementById("prova-trilha");
-        [selTrilha, provaTrilha].forEach(sel => {
-            if (!sel) return;
-            const antes = selecionar || sel.value;
-            sel.innerHTML = trilhas.length
-                ? trilhas.map(t => `<option value="${t.id}">${escapar(t.nome)}</option>`).join("")
-                : `<option value="">Crie uma trilha primeiro →</option>`;
-            if (antes && trilhas.some(t => t.id === antes)) sel.value = antes;
+    const sb = Auth.sb;
+    let trilhas = [];
+
+    // ---------- Trilhas ----------
+    async function carregarTrilhas(escolher) {
+        const { data, error } = await sb.from("trilhas").select("*").order("nome");
+        if (error) {
+            selTrilha.innerHTML = '<option value="">Erro ao carregar</option>';
+            mostrarStatus("Não consegui carregar as trilhas. Confira se o setup.sql novo foi rodado no Supabase.", false);
+            return;
+        }
+
+        trilhas = data;
+        selTrilha.innerHTML = "";
+
+        const vazio = document.createElement("option");
+        vazio.value = "";
+        vazio.textContent = trilhas.length ? "Escolha uma trilha" : "Nenhuma trilha ainda";
+        selTrilha.appendChild(vazio);
+
+        trilhas.forEach(t => {
+            const op = document.createElement("option");
+            op.value = t.id;
+            op.textContent = t.nome;
+            selTrilha.appendChild(op);
         });
 
+        const nova = document.createElement("option");
+        nova.value = NOVA_TRILHA;
+        nova.textContent = "+ Criar nova trilha";
+        selTrilha.appendChild(nova);
+
+        // Sem nenhuma trilha, já abre o "criar nova".
+        selTrilha.value = escolher || (trilhas.length ? "" : NOVA_TRILHA);
+        trocouTrilha();
+    }
+
+    function trocouTrilha() {
+        document.getElementById("nova-trilha").hidden = selTrilha.value !== NOVA_TRILHA;
         carregarAulas();
     }
 
-    // ---------- Criar trilha ----------
-    document.getElementById("btn-nova-trilha").addEventListener("click", () => {
-        boxNovaTrilha.hidden = !boxNovaTrilha.hidden;
-        if (!boxNovaTrilha.hidden) document.getElementById("trilha-nome").focus();
-    });
+    selTrilha.addEventListener("change", trocouTrilha);
+    selNivel.addEventListener("change", carregarAulas);
 
-    document.getElementById("btn-salvar-trilha").addEventListener("click", async () => {
-        const nome = document.getElementById("trilha-nome");
-        const desc = document.getElementById("trilha-desc");
-        if (nome.value.trim().length < 2) {
-            mostrarErro(nome, "Digite o nome da trilha.");
-            return;
-        }
-        mostrarErro(nome, "");
-
-        const { data, error } = await sb.from("trilhas").insert({
-            nome: nome.value.trim(),
-            descricao: desc.value.trim()
-        }).select().single();
-
-        if (error) {
-            mostrarErro(nome, "Não consegui criar a trilha.");
-            return;
-        }
-
-        nome.value = "";
-        desc.value = "";
-        boxNovaTrilha.hidden = true;
-        await carregarTrilhas(data.id);
-        document.dispatchEvent(new CustomEvent("trilhas-mudaram"));
-    });
-
-    // ---------- Lista de aulas da trilha ----------
+    // ---------- Lista de aulas da trilha e do nível ----------
     async function carregarAulas() {
-        const trilhaId = selTrilha.value;
-        document.getElementById("titulo-aulas-trilha").textContent =
-            trilhas.find(t => t.id === trilhaId)?.nome || "Aulas da trilha";
+        lista.innerHTML = "";
+        const trilha = trilhas.find(t => t.id === selTrilha.value);
 
-        if (!trilhaId) {
-            lista.innerHTML = "<li>Crie uma trilha clicando em “+ Nova trilha”.</li>";
+        if (!trilha) {
+            resumo.textContent = selTrilha.value === NOVA_TRILHA
+                ? "A trilha nova é criada junto com a primeira aula."
+                : "Escolha uma trilha para ver as aulas.";
             return;
         }
 
-        const { data, error } = await sb.from("aulas").select("*")
-            .eq("trilha_id", trilhaId).order("criada_em");
+        const { data, error } = await sb.from("aulas")
+            .select("*")
+            .eq("trilha_id", trilha.id)
+            .eq("nivel", selNivel.value)
+            .order("criada_em");
 
         if (error) {
-            lista.innerHTML = "<li>Não consegui carregar as aulas.</li>";
-            return;
-        }
-        if (!data.length) {
-            lista.innerHTML = "<li>Nenhuma aula nesta trilha ainda.</li>";
+            resumo.textContent = "Não consegui carregar as aulas.";
             return;
         }
 
-        lista.innerHTML = "";
-        data.forEach(a => {
-            const li = document.createElement("li");
-            li.innerHTML = `<span><strong>${escapar(a.titulo)}</strong>
-                <small>${NOMES_NIVEL[a.nivel]} · ${a.publicada ? "Publicada" : "Rascunho"}</small></span>`;
+        resumo.textContent = `${trilha.nome} · ${NOMES_NIVEL[selNivel.value]} · ${data.length} ${data.length === 1 ? "aula" : "aulas"}`;
 
-            const acoes = document.createElement("div");
+        data.forEach(aula => {
+            const item = document.createElement("li");
+
+            const texto = document.createElement("span");
+            texto.textContent = aula.titulo;
+            const estado = document.createElement("small");
+            estado.textContent = aula.publicada ? "Publicada" : "Rascunho";
+            texto.appendChild(estado);
+
+            const acoes = document.createElement("span");
             acoes.className = "lesson-acoes";
 
-            const editar = document.createElement("button");
-            editar.type = "button";
-            editar.className = "link-mini";
-            editar.textContent = "Editar";
-            editar.addEventListener("click", () => preencherEdicao(a));
-
-            const apagar = document.createElement("button");
-            apagar.type = "button";
-            apagar.className = "link-mini link-mini--perigo";
-            apagar.textContent = "Apagar";
-            apagar.addEventListener("click", async () => {
-                if (!apagar.dataset.confirmar) {
-                    apagar.dataset.confirmar = "1";
-                    apagar.textContent = "Clique de novo";
-                    return;
-                }
-                await sb.from("aulas").delete().eq("id", a.id);
+            const alternar = document.createElement("button");
+            alternar.type = "button";
+            alternar.className = "link-mini";
+            alternar.textContent = aula.publicada ? "Voltar a rascunho" : "Publicar";
+            alternar.addEventListener("click", async () => {
+                await sb.from("aulas").update({ publicada: !aula.publicada }).eq("id", aula.id);
                 carregarAulas();
             });
 
-            acoes.append(editar, apagar);
-            li.appendChild(acoes);
-            lista.appendChild(li);
+            // Excluir pede um segundo clique.
+            const excluir = document.createElement("button");
+            excluir.type = "button";
+            excluir.className = "link-mini link-mini--perigo";
+            excluir.textContent = "Excluir";
+            excluir.addEventListener("click", async () => {
+                if (!excluir.dataset.confirmar) {
+                    excluir.dataset.confirmar = "1";
+                    excluir.textContent = "Confirmar exclusão";
+                    return;
+                }
+                await sb.from("aulas").delete().eq("id", aula.id);
+                carregarAulas();
+            });
+
+            acoes.append(alternar, excluir);
+            item.append(texto, acoes);
+            lista.appendChild(item);
         });
     }
 
-    function preencherEdicao(a) {
-        editandoId = a.id;
-        document.getElementById("aula-titulo").value = a.titulo;
-        document.getElementById("aula-nivel").value = a.nivel;
-        document.getElementById("aula-video").value = a.video_url || "";
-        document.getElementById("aula-material").value = a.material_url || "";
-        document.getElementById("aula-descricao").value = a.descricao || "";
-        document.getElementById("aula-publicada").checked = a.publicada;
-        document.getElementById("aula-salvar").textContent = "Salvar alterações";
-        document.getElementById("aula-cancelar").hidden = false;
-        form.scrollIntoView({ behavior: "smooth" });
+    // ---------- Salvar aula (e criar trilha, se for nova) ----------
+    function linkYoutube(texto) {
+        return /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(texto);
     }
 
-    function limparFormulario() {
-        editandoId = null;
-        form.reset();
-        document.getElementById("aula-publicada").checked = true;
-        document.getElementById("aula-salvar").textContent = "Salvar aula";
-        document.getElementById("aula-cancelar").hidden = true;
-    }
-
-    document.getElementById("aula-cancelar").addEventListener("click", limparFormulario);
-    selTrilha.addEventListener("change", () => {
-        limparFormulario();
-        carregarAulas();
-    });
-
-    // ---------- Salvar aula ----------
-    form.addEventListener("submit", async e => {
-        e.preventDefault();
+    async function salvar(publicar) {
         status.hidden = true;
+        const ehNova = selTrilha.value === NOVA_TRILHA;
+        const nomeNova = document.getElementById("nova-trilha-nome");
 
-        const titulo = document.getElementById("aula-titulo");
-        const video = document.getElementById("aula-video");
-        const material = document.getElementById("aula-material");
-        const btnSalvar = document.getElementById("aula-salvar");
+        const regras = [
+            {
+                campo: selTrilha,
+                regra: valor => valor !== "",
+                mensagem: "Escolha uma trilha ou crie uma nova."
+            },
+            {
+                campo: document.getElementById("aula-titulo"),
+                regra: valor => valor.length >= 3,
+                mensagem: "Dê um título para a aula (mínimo de 3 letras)."
+            },
+            {
+                campo: document.getElementById("aula-video"),
+                regra: valor => (!publicar && valor === "") || linkYoutube(valor),
+                mensagem: "Cole um link do YouTube, como https://youtu.be/abc123."
+            },
+            {
+                campo: document.getElementById("aula-material"),
+                regra: valor => valor === "" || valor.startsWith("https://"),
+                mensagem: "O link do material precisa começar com https://"
+            }
+        ];
 
-        const linkOk = v => v === "" || /^https:\/\/\S+$/.test(v);
-        const erros = validarCampos([
-            { campo: selTrilha, regra: v => v !== "", mensagem: "Crie ou escolha uma trilha." },
-            { campo: titulo, regra: v => v.length >= 3, mensagem: "Escreva o título da aula." },
-            { campo: video, regra: linkOk, mensagem: "O link do vídeo precisa começar com https://" },
-            { campo: material, regra: linkOk, mensagem: "O link do material precisa começar com https://" }
-        ]);
-        if (erros > 0) return;
+        if (ehNova) {
+            regras.splice(1, 0, {
+                campo: nomeNova,
+                regra: valor => valor.length >= 3 &&
+                    !trilhas.some(t => t.nome.toLowerCase() === valor.toLowerCase()),
+                mensagem: "Dê um nome à trilha (mínimo de 3 letras) que ainda não exista."
+            });
+        }
 
-        btnSalvar.disabled = true;
+        if (validarCampos(regras) > 0) return;
 
-        try {
-            const dados = {
-                trilha_id: selTrilha.value,
-                titulo: titulo.value.trim(),
-                nivel: document.getElementById("aula-nivel").value,
-                video_url: video.value.trim() || null,
-                material_url: material.value.trim() || null,
-                descricao: document.getElementById("aula-descricao").value.trim(),
-                publicada: document.getElementById("aula-publicada").checked
-            };
-
-            const { error } = editandoId
-                ? await sb.from("aulas").update(dados).eq("id", editandoId)
-                : await sb.from("aulas").insert(dados);
+        // 1) Cria a trilha nova, se for o caso.
+        let trilhaId = selTrilha.value;
+        if (ehNova) {
+            const { data, error } = await sb.from("trilhas")
+                .insert({ nome: nomeNova.value.trim(), descricao: document.getElementById("nova-trilha-desc").value.trim() })
+                .select()
+                .single();
 
             if (error) {
-                mostrarStatus("Não consegui salvar a aula: " + error.message, false);
+                mostrarStatus("Não foi possível criar a trilha. Tente de novo.", false);
                 return;
             }
-
-            mostrarStatus(editandoId ? "Aula atualizada!" : "Aula salva!", true);
-            limparFormulario();
-            carregarAulas();
-        } finally {
-            btnSalvar.disabled = false;
+            trilhaId = data.id;
         }
+
+        // 2) Salva a aula.
+        const video = document.getElementById("aula-video").value.trim();
+        const material = document.getElementById("aula-material").value.trim();
+        const titulo = document.getElementById("aula-titulo").value.trim();
+
+        const { error } = await sb.from("aulas").insert({
+            trilha_id: trilhaId,
+            nivel: selNivel.value,
+            titulo: titulo,
+            video_url: video || null,
+            descricao: document.getElementById("aula-descricao").value.trim(),
+            material_url: material || null,
+            publicada: publicar
+        });
+
+        if (error) {
+            mostrarStatus("Não foi possível salvar a aula. Tente de novo.", false);
+            return;
+        }
+
+        mostrarStatus(publicar ? `✓ Aula "${titulo}" publicada.` : `✓ Rascunho "${titulo}" salvo.`, true);
+
+        // Limpa só os campos da aula (trilha e nível continuam escolhidos).
+        ["aula-titulo", "aula-video", "aula-descricao", "aula-material", "nova-trilha-nome", "nova-trilha-desc"]
+            .forEach(id => document.getElementById(id).value = "");
+
+        await carregarTrilhas(trilhaId);
+    }
+
+    document.getElementById("form-aula").addEventListener("submit", evento => {
+        evento.preventDefault();
+        salvar(true);
     });
+
+    document.getElementById("aula-rascunho").addEventListener("click", () => salvar(false));
 
     carregarTrilhas();
 });

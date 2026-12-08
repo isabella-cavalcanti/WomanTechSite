@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Portal das integrantes | WomanTech</title>
+    <meta name="description"
+        content="Portal das integrantes do WomanTech: avisos, tarefas, horas e materiais do projeto.">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WomanTech">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Portal das integrantes | WomanTech">
+    <meta property="og:description"
+        content="Portal das integrantes do WomanTech: avisos, tarefas, horas e materiais do projeto.">
+    <meta property="og:url" content="https://isabella-cavalcanti.github.io/WomanTechSite/portal.html">
+    <meta property="og:image"
+        content="https://isabella-cavalcanti.github.io/WomanTechSite/assets/icones/og-womantech.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -65,14 +79,17 @@
                         <form class="wt-card portal-form" id="form-aviso" hidden novalidate>
                             <h3>Novo aviso</h3>
                             <label for="aviso-titulo">Título</label>
-                            <input class="wt-input" id="aviso-titulo" maxlength="120" aria-describedby="aviso-titulo-erro">
+                            <input class="wt-input" id="aviso-titulo" maxlength="120"
+                                aria-describedby="aviso-titulo-erro">
                             <p class="field-error" id="aviso-titulo-erro" hidden></p>
                             <label for="aviso-texto">Mensagem</label>
-                            <textarea class="wt-input" id="aviso-texto" rows="3" maxlength="3000" aria-describedby="aviso-texto-erro"></textarea>
+                            <textarea class="wt-input" id="aviso-texto" rows="3" maxlength="3000"
+                                aria-describedby="aviso-texto-erro"></textarea>
                             <p class="field-error" id="aviso-texto-erro" hidden></p>
                             <label for="aviso-para">Para quem</label>
                             <select class="wt-input" id="aviso-para"></select>
-                            <div class="form-actions"><button class="button button--primary" type="submit">Publicar aviso</button></div>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Publicar
+                                    aviso</button></div>
                         </form>
                         <div id="lista-avisos" class="portal-lista" aria-live="polite"></div>
                     </section>
@@ -83,14 +100,16 @@
                         <form class="wt-card portal-form" id="form-tarefa" hidden novalidate>
                             <h3>Nova tarefa para o grupo</h3>
                             <label for="tarefa-titulo">Título</label>
-                            <input class="wt-input" id="tarefa-titulo" maxlength="120" aria-describedby="tarefa-titulo-erro">
+                            <input class="wt-input" id="tarefa-titulo" maxlength="120"
+                                aria-describedby="tarefa-titulo-erro">
                             <p class="field-error" id="tarefa-titulo-erro" hidden></p>
                             <label for="tarefa-descricao">O que precisa ser feito</label>
                             <textarea class="wt-input" id="tarefa-descricao" rows="3" maxlength="2000"></textarea>
                             <label for="tarefa-prazo">Prazo</label>
                             <input class="wt-input" id="tarefa-prazo" type="date" aria-describedby="tarefa-prazo-erro">
                             <p class="field-error" id="tarefa-prazo-erro" hidden></p>
-                            <div class="form-actions"><button class="button button--primary" type="submit">Criar tarefa</button></div>
+                            <div class="form-actions"><button class="button button--primary" type="submit">Criar
+                                    tarefa</button></div>
                         </form>
                         <div id="lista-tarefas" class="portal-lista" aria-live="polite"></div>
                     </section>
@@ -107,16 +126,22 @@
                             <p class="field-error" id="horas-pessoa-erro" hidden></p>
                             <div class="form-row">
                                 <div><label for="horas-data">Data</label>
-                                    <input class="wt-input" id="horas-data" type="date" aria-describedby="horas-data-erro">
-                                    <p class="field-error" id="horas-data-erro" hidden></p></div>
+                                    <input class="wt-input" id="horas-data" type="date"
+                                        aria-describedby="horas-data-erro">
+                                    <p class="field-error" id="horas-data-erro" hidden></p>
+                                </div>
                                 <div><label for="horas-qtd">Horas</label>
-                                    <input class="wt-input" id="horas-qtd" type="number" min="0.5" max="24" step="0.5" aria-describedby="horas-qtd-erro">
-                                    <p class="field-error" id="horas-qtd-erro" hidden></p></div>
+                                    <input class="wt-input" id="horas-qtd" type="number" min="0.5" max="24" step="0.5"
+                                        aria-describedby="horas-qtd-erro">
+                                    <p class="field-error" id="horas-qtd-erro" hidden></p>
+                                </div>
                             </div>
                             <label for="horas-atividade">Atividade</label>
-                            <input class="wt-input" id="horas-atividade" maxlength="160" placeholder="Ex.: Oficina na escola X" aria-describedby="horas-atividade-erro">
+                            <input class="wt-input" id="horas-atividade" maxlength="160"
+                                placeholder="Ex.: Oficina na escola X" aria-describedby="horas-atividade-erro">
                             <p class="field-error" id="horas-atividade-erro" hidden></p>
-                            <div class="form-actions"><button class="button button--primary" type="submit">Registrar</button></div>
+                            <div class="form-actions"><button class="button button--primary"
+                                    type="submit">Registrar</button></div>
                             <div class="form-status" id="horas-status" role="status" aria-live="polite" hidden></div>
                         </form>
 
@@ -147,32 +172,43 @@
                                 <option value="imagem">Imagem</option>
                                 <option value="outro">Outro</option>
                             </select>
-                            <button class="button button--primary" type="button" id="btn-novo-acervo">+ Adicionar</button>
+                            <button class="button button--primary" type="button" id="btn-novo-acervo">+
+                                Adicionar</button>
                         </div>
 
                         <form class="wt-card portal-form" id="form-acervo" hidden novalidate>
                             <h3>Adicionar ao acervo</h3>
-                            <p class="admin-small">Suba o arquivo no Drive do projeto e cole o link aqui (o site não guarda arquivos).</p>
+                            <p class="admin-small">Suba o arquivo no Drive do projeto e cole o link aqui (o site não
+                                guarda arquivos).</p>
                             <label for="acervo-titulo">Título</label>
-                            <input class="wt-input" id="acervo-titulo" maxlength="140" aria-describedby="acervo-titulo-erro">
+                            <input class="wt-input" id="acervo-titulo" maxlength="140"
+                                aria-describedby="acervo-titulo-erro">
                             <p class="field-error" id="acervo-titulo-erro" hidden></p>
                             <div class="form-row">
                                 <div><label for="acervo-novo-tipo">Tipo</label>
                                     <select class="wt-input" id="acervo-novo-tipo">
-                                        <option value="slides">Slides</option><option value="ebook">E-book</option>
-                                        <option value="video">Vídeo</option><option value="documento">Documento</option>
-                                        <option value="imagem">Imagem</option><option value="outro">Outro</option>
-                                    </select></div>
+                                        <option value="slides">Slides</option>
+                                        <option value="ebook">E-book</option>
+                                        <option value="video">Vídeo</option>
+                                        <option value="documento">Documento</option>
+                                        <option value="imagem">Imagem</option>
+                                        <option value="outro">Outro</option>
+                                    </select>
+                                </div>
                                 <div><label for="acervo-semestre">Semestre</label>
-                                    <input class="wt-input" id="acervo-semestre" placeholder="2026/2" aria-describedby="acervo-semestre-erro">
-                                    <p class="field-error" id="acervo-semestre-erro" hidden></p></div>
+                                    <input class="wt-input" id="acervo-semestre" placeholder="2026/2"
+                                        aria-describedby="acervo-semestre-erro">
+                                    <p class="field-error" id="acervo-semestre-erro" hidden></p>
+                                </div>
                             </div>
                             <label for="acervo-link">Link</label>
-                            <input class="wt-input" id="acervo-link" type="url" placeholder="https://drive.google.com/..." aria-describedby="acervo-link-erro">
+                            <input class="wt-input" id="acervo-link" type="url"
+                                placeholder="https://drive.google.com/..." aria-describedby="acervo-link-erro">
                             <p class="field-error" id="acervo-link-erro" hidden></p>
                             <label for="acervo-descricao">Descrição (opcional)</label>
                             <textarea class="wt-input" id="acervo-descricao" rows="2" maxlength="600"></textarea>
-                            <div class="form-actions"><button class="button button--primary" type="submit">Salvar</button></div>
+                            <div class="form-actions"><button class="button button--primary"
+                                    type="submit">Salvar</button></div>
                         </form>
 
                         <div id="lista-acervo" class="acervo-grade" aria-live="polite"></div>
@@ -183,15 +219,24 @@
                         <h2 class="visually-hidden">Meu grupo</h2>
                         <div class="wt-card">
                             <h3 id="grupo-titulo">Meu grupo</h3>
-                            <p class="admin-small">Entregas e horas de cada integrante no semestre. Use esta tabela para o relatório semanal.</p>
+                            <p class="admin-small">Entregas e horas de cada integrante no semestre. Use esta tabela para
+                                o relatório semanal.</p>
                             <div class="table-wrap">
                                 <table class="portal-tabela">
-                                    <thead><tr><th>Integrante</th><th>Entregas</th><th>Horas</th><th>Situação</th></tr></thead>
+                                    <thead>
+                                        <tr>
+                                            <th>Integrante</th>
+                                            <th>Entregas</th>
+                                            <th>Horas</th>
+                                            <th>Situação</th>
+                                        </tr>
+                                    </thead>
                                     <tbody id="grupo-corpo"></tbody>
                                 </table>
                             </div>
                             <div class="form-actions">
-                                <button class="button button--outline" type="button" id="btn-copiar-relatorio">Copiar relatório da semana</button>
+                                <button class="button button--outline" type="button" id="btn-copiar-relatorio">Copiar
+                                    relatório da semana</button>
                             </div>
                             <p class="form-status" id="grupo-status" role="status" aria-live="polite" hidden></p>
                         </div>
