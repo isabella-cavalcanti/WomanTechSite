@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!document.querySelector("[data-precisa]:not([hidden])")) {
             document.querySelector(".admin-sidebar").hidden = true;
             document.querySelector(".admin-layout").classList.add("admin-layout--bloqueado");
-            Auth.telaAviso("!", "Você não tem acesso a esta área",
+            Auth.telaAviso("circle-alert", "Você não tem acesso a esta área",
                 "O painel é da coordenação. Se precisar de acesso, fale com a coordenação do WomanTech.",
                 { href: "area.html", texto: "Voltar para Minha área" });
             return;

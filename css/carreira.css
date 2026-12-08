@@ -343,6 +343,10 @@
     background: var(--primary)
 }
 
+.save-job.is-saved svg {
+    fill: currentColor
+}
+
 .career-feedback {
     min-height: 1.5em;
     margin: 12px 0 0;

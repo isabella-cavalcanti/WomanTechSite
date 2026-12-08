@@ -15,7 +15,12 @@ function mostrarErro(campo, mensagem) {
     if (mensagem) {
         campo.setAttribute("aria-invalid", "true");
         if (erro) {
-            erro.textContent = mensagem;
+            const icone = document.createElement("i");
+            icone.dataset.lucide = "circle-alert";
+            icone.setAttribute("width", "16");
+            icone.setAttribute("height", "16");
+            icone.setAttribute("aria-hidden", "true");
+            erro.replaceChildren(icone, document.createTextNode(mensagem));
             erro.hidden = false;
         }
     } else {

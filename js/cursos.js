@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="level-list">${niveis.map(n => `<span>${NOMES_NIVEL_CURSO[n]}</span>`).join("")}</div>
             <div class="course-card__bottom">
                 <span>Grátis · com certificado</span>
-                <a href="${logada ? link : "entrar.html?volta=" + encodeURIComponent(link)}">${logada ? "Assistir" : "Entrar para assistir"} →</a>
+                <a href="${logada ? link : "entrar.html?volta=" + encodeURIComponent(link)}">${logada ? "Assistir" : "Entrar para assistir"} <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i></a>
             </div>`;
         grade.appendChild(card);
     });

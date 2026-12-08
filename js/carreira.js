@@ -49,7 +49,8 @@ function cartaoVaga(v) {
                 <span class="job-deadline">Até ${dataBR(v.prazo)}</span>
                 <div class="job-actions">
                     <button class="save-job ${fav ? "is-saved" : ""}" type="button" data-id="${v.id}"
-                        aria-label="Salvar ${escapar(v.titulo)}" aria-pressed="${fav}">${fav ? "♥" : "♡"}</button>
+                        aria-label="${fav ? "Remover" : "Salvar"} ${escapar(v.titulo)} ${fav ? "dos" : "nos"} favoritos"
+                        aria-pressed="${fav}"><i data-lucide="heart" width="18" height="18" aria-hidden="true"></i></button>
                     <a class="button button--small button--primary" href="${escapar(v.link)}" target="_blank" rel="noopener noreferrer">
                         Candidatar-se <span class="visually-hidden">(abre o site da empresa)</span></a>
                 </div>
@@ -147,8 +148,9 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (erro) { /* navegador sem armazenamento: só não salva */ }
 
         botao.setAttribute("aria-pressed", String(salvar));
+        const titulo = botao.closest(".job-card").querySelector("h3").textContent;
+        botao.setAttribute("aria-label", `${salvar ? "Remover" : "Salvar"} ${titulo} ${salvar ? "dos" : "nos"} favoritos`);
         botao.classList.toggle("is-saved", salvar);
-        botao.textContent = salvar ? "♥" : "♡";
         document.getElementById("career-feedback").textContent =
             salvar ? "Vaga salva nos favoritos deste navegador." : "Vaga removida dos favoritos.";
     });

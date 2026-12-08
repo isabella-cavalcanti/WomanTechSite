@@ -8,23 +8,30 @@
    ========================================================= */
 
 /* ---------- Tamanho do texto (tudo em rem acompanha) ---------- */
-html[data-fonte="1"] { font-size: 112.5% }
-html[data-fonte="2"] { font-size: 125% }
-html[data-fonte="3"] { font-size: 137.5% }
+html[data-fonte="1"] {
+    font-size: 112.5%
+}
 
-/* ---------- Botão flutuante e painel (canto inferior direito, acima do VLibras) ---------- */
+html[data-fonte="2"] {
+    font-size: 125%
+}
+
+html[data-fonte="3"] {
+    font-size: 137.5%
+}
+
+/* ---------- Botão flutuante e painel ---------- */
 .a11y-widget {
     position: fixed;
-    right: 16px;
-    bottom: 76px;
-    top: auto;
-    z-index: 2147482999;
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    top: calc(50% - 70px);
+    z-index: 2147483646
 }
 
 .a11y-toggle {
     display: grid;
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     place-items: center;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -32,14 +39,13 @@ html[data-fonte="3"] { font-size: 137.5% }
     background: var(--surface);
     box-shadow: 0 4px 14px rgba(40, 15, 35, .18);
     font-size: 1.45rem;
-    line-height: 1;
+    line-height: 1
 }
 
 .a11y-panel {
     position: absolute;
     right: 56px;
-    bottom: 0;
-    top: auto;
+    top: 0;
     display: grid;
     gap: 8px;
     width: 230px;
@@ -48,7 +54,7 @@ html[data-fonte="3"] { font-size: 137.5% }
     border-radius: 14px;
     color: var(--body-text);
     background: var(--surface);
-    box-shadow: 0 10px 30px rgba(40, 15, 35, .2);
+    box-shadow: 0 10px 30px rgba(40, 15, 35, .2)
 }
 
 .a11y-panel__title {
@@ -81,6 +87,12 @@ html[data-fonte="3"] { font-size: 137.5% }
     font-size: .86rem
 }
 
+.a11y-option {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
 .a11y-option[aria-pressed="true"] {
     border-color: var(--primary);
     color: #fff;
@@ -103,6 +115,20 @@ html[data-fonte="3"] { font-size: 137.5% }
 .a11y-reset {
     text-align: center;
     font-size: .8rem
+}
+
+@media (max-width: 600px) {
+    .a11y-widget {
+        right: calc(10px + env(safe-area-inset-right, 0px))
+    }
+
+    .a11y-panel {
+        top: 50%;
+        bottom: auto;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+        transform: translateY(-50%)
+    }
 }
 
 /* =========================================================
@@ -194,7 +220,7 @@ html[data-tema="escuro"] .home-hero__brand-circle {
 html[data-tema="escuro"] .button--primary,
 html[data-tema="escuro"] .filter-chip.is-active,
 html[data-tema="escuro"] .save-job.is-saved,
-html[data-tema="escuro"] .area-chips input:checked + span {
+html[data-tema="escuro"] .area-chips input:checked+span {
     border-color: #b66aa3;
     color: #fff !important;
     background: #a4588f
@@ -291,7 +317,7 @@ html[data-contraste="alto"] .site-nav a[aria-current=page] {
 /* Botões principais em amarelo com texto preto */
 html[data-contraste="alto"] :is(.button--primary, .button--light, .site-nav .nav-login, .filter-chip.is-active,
     .save-job.is-saved, .a11y-option[aria-pressed="true"]),
-html[data-contraste="alto"] .area-chips input:checked + span {
+html[data-contraste="alto"] .area-chips input:checked+span {
     border: 2px solid #000 !important;
     color: #000 !important;
     background: #ffd600 !important
@@ -374,13 +400,9 @@ html[data-contraste="alto"] .avatar--add {
     background: #fff
 }
 
-/* VLibras fixo no canto inferior direito, logo abaixo do botão de acessibilidade */
+/* Mantém a acessibilidade acima do botão do VLibras. */
 div[vw] {
-    top: auto !important;
-    bottom: 16px !important;
-    right: 16px !important;
-    transform: none !important;
-    z-index: 2147483000 !important;
+    z-index: 50 !important
 }
 
 /* Nosso botão para fechar o VLibras (aparece só quando ele está aberto) */
@@ -389,6 +411,9 @@ div[vw] {
     bottom: 16px;
     left: 50%;
     z-index: 2147483647;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     padding: 12px 22px;
     border: 2px solid #fff;
     border-radius: 999px;

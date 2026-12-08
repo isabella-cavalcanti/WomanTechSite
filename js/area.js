@@ -66,7 +66,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         texto.textContent = item.texto;
         const tag = document.createElement("span");
         tag.className = pronto ? "area-tag area-tag--pronto" : "area-tag";
-        tag.textContent = pronto ? "Abrir →" : "Em breve";
+        tag.textContent = pronto ? "Abrir" : "Em breve";
+        if (pronto) {
+            const icone = document.createElement("i");
+            icone.dataset.lucide = "arrow-right";
+            icone.setAttribute("width", "14");
+            icone.setAttribute("height", "14");
+            icone.setAttribute("aria-hidden", "true");
+            tag.append(" ", icone);
+        }
 
         el.append(nome, texto, tag);
         return el;

@@ -90,19 +90,22 @@ const Auth = (function () {
             <section class="section">
                 <div class="container">
                     <div class="wt-card aviso-card">
-                        <span class="aviso-icone" aria-hidden="true">${icone}</span>
+                        <span class="aviso-icone" aria-hidden="true">
+                            <i data-lucide="${escapar(icone)}" width="28" height="28"></i>
+                        </span>
                         <h1>${titulo}</h1>
                         <p>${texto}</p>
                         ${botao ? `<a class="button button--primary" href="${botao.href}">${botao.texto}</a>` : ""}
                     </div>
                 </div>
             </section>`;
+        if (window.lucide) lucide.createIcons();
     }
 
     // Use no topo de páginas restritas. Devolve o perfil ou null (e já mostra o aviso).
     async function exigir(regra = {}) {
         if (!sb) {
-            telaAviso("⚙", "Login ainda não conectado",
+            telaAviso("settings", "Login ainda não conectado",
                 "Preencha <code>js/config.js</code> com os dados do Supabase e rode <code>supabase/setup.sql</code>. O passo a passo está no README.");
             return null;
         }
@@ -122,7 +125,7 @@ const Auth = (function () {
         }
 
         if (!pode(p, regra)) {
-            telaAviso("!", "Você não tem acesso a esta área",
+            telaAviso("circle-alert", "Você não tem acesso a esta área",
                 `Sua conta é de <b>${escapar(NOMES_PAPEL[p.papel] || p.papel)}</b>. Se precisar de acesso, fale com a coordenação do WomanTech.`,
                 { href: "area.html", texto: "Voltar para Minha área" });
             return null;

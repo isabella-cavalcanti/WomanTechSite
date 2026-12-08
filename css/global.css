@@ -317,11 +317,17 @@ select:focus-visible {
 
 .menu-toggle {
     display: none;
-    padding: 8px 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 8px 10px;
     border: 1px solid var(--lighter);
     border-radius: 8px;
     color: var(--primary);
-    background: #fff
+    background: #fff;
+    line-height: 1
 }
 
 /* Hero de páginas internas */
@@ -472,7 +478,16 @@ select:focus-visible {
     .menu-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 8px
+        justify-content: center;
+        gap: 8px;
+        min-width: 42px;
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid var(--lighter);
+        border-radius: 8px;
+        color: var(--primary);
+        background: #fff;
+        line-height: 1
     }
 
     .site-nav {
@@ -561,17 +576,11 @@ select:focus-visible {
     font-weight: 700
 }
 
-.field-error::before {
-    content: "!";
-    display: inline-grid;
+.field-error svg {
     flex: none;
     width: 18px;
     height: 18px;
-    place-items: center;
-    border-radius: 50%;
-    color: #fff;
-    background: var(--error);
-    font-size: .72rem
+    color: var(--error)
 }
 
 input[aria-invalid="true"],
@@ -613,8 +622,16 @@ textarea[aria-invalid="true"] {
     background: var(--success-bg)
 }
 
-.success-box strong::before {
-    content: "✓ "
+.success-box strong {
+    display: flex;
+    gap: 8px;
+    align-items: center
+}
+
+.success-box strong svg {
+    flex: none;
+    width: 18px;
+    height: 18px
 }
 
 
@@ -677,4 +694,3 @@ textarea[aria-invalid="true"] {
     color: var(--heading);
     font-size: 1.5rem
 }
-
