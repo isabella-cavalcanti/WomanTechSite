@@ -3,17 +3,7 @@
 // Usa: Auth (auth.js), validarCampos() e emailValido() (script.js)
 // =========================================================
 
-document.addEventListener("DOMContentLoaded", async () => {
-
-    // Se já estiver logada, vai direto para Minha área
-    if (Auth.configurado) {
-        const perfilAtual = await Auth.perfil();
-        if (perfilAtual) {
-            location.replace("area.html");
-            return;
-        }
-    }
-    
+document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("cadastro-form");
     const dia = document.getElementById("cad-dia");
     const mes = document.getElementById("cad-mes");
