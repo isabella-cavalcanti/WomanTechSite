@@ -163,16 +163,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================================
     // ÍCONES LUCIDE (inicializa e observa elementos dinâmicos)
     // =========================================================
+    let observadorIcones = null;
+
     function atualizarIcones() {
-        if (window.lucide) {
+        if (!window.lucide || !document.querySelector("i[data-lucide]")) return;
+        observadorIcones?.disconnect();
+        try {
             lucide.createIcons();
+        } finally {
+            observadorIcones?.observe(document.body, { childList: true, subtree: true });
         }
     }
 
     atualizarIcones();
 
-    // Reaplica automaticamente quando vagas, projetos ou o menu carregam na tela
-    const observadorIcones = new MutationObserver(() => atualizarIcones());
+    observadorIcones = new MutationObserver(atualizarIcones);
     observadorIcones.observe(document.body, { childList: true, subtree: true });
 
     // Menu responsivo.

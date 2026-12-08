@@ -20,6 +20,7 @@ document.addEventListener("portal-pronto", () => {
         imagem: "image",
         outro: "folder"
     };
+    let itens = [];
 
     document.getElementById("acervo-semestre").value = semestreAtual();
 
