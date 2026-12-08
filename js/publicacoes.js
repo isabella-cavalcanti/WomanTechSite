@@ -65,7 +65,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             link.href = pub.link;
             link.target = "_blank";
             link.rel = "noopener";
-            link.textContent = "Saiba mais →";
+            link.append(document.createTextNode("Saiba mais "));
+            const seta = document.createElement("i");
+            seta.dataset.lucide = "arrow-right";
+            seta.setAttribute("width", "16");
+            seta.setAttribute("height", "16");
+            seta.setAttribute("aria-hidden", "true");
+            link.appendChild(seta);
             corpo.appendChild(link);
         }
 

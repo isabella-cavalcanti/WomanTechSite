@@ -150,9 +150,10 @@ tarefa agendada no GitHub Actions que faça uma consulta a cada poucos dias.
 
 ## Publicações (sem banco de dados)
 
-A página **Publicações** lê o arquivo `publicacoes/publicacoes.json`. Esse arquivo é gerado pelo **Publicador**
-(`publicador-womantech.html`), que fica **só no computador da coordenação** e não vai para este repositório. Para
-publicar: gere o JSON e a foto no Publicador e envie os dois para a pasta `publicacoes/` (Add file › Upload files).
+A página **Publicações** lê o arquivo `publicacoes/publicacoes.json` (começa vazio para não exibir conteúdo de exemplo).
+Esse arquivo é gerado pelo **Publicador** (`publicador-womantech.html`), que fica **só no computador da coordenação**
+e não vai para este repositório. Para publicar: gere o JSON e a foto no Publicador e envie os dois para a pasta
+`publicacoes/` (Add file › Upload files).
 
 ## Formulário de contato
 

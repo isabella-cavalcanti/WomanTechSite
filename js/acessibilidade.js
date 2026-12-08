@@ -34,12 +34,22 @@ function aplicarPreferencias() {
 
 aplicarPreferencias();
 
-// Carrega o script do VLibras logo no início, para ele ficar pronto
-// antes do evento "load" da página (é quando o VLibras se monta).
+// Controla o carregamento do VLibras para garantir que ele só inicie
+// depois que o script externo carregar E o <div vw> já estiver no <body>.
+let vlibrasScriptPronto = false;
+let vlibrasDomPronto = false;
+
+function iniciarVlibras() {
+    if (vlibrasScriptPronto && vlibrasDomPronto && window.VLibras) {
+        new window.VLibras.Widget("https://vlibras.gov.br/app");
+    }
+}
+
 const scriptVlibras = document.createElement("script");
 scriptVlibras.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
 scriptVlibras.onload = () => {
-    new window.VLibras.Widget("https://vlibras.gov.br/app");
+    vlibrasScriptPronto = true;
+    iniciarVlibras();
 };
 scriptVlibras.onerror = () => {
     console.warn("VLibras não carregou (sem internet ou bloqueado).");
@@ -55,25 +65,29 @@ document.addEventListener("DOMContentLoaded", () => {
     widget.innerHTML = `
         <button type="button" class="a11y-toggle" id="a11y-toggle"
             aria-expanded="false" aria-controls="a11y-panel" aria-label="Abrir opções de acessibilidade">
-            <span aria-hidden="true">◐</span>
+            <i data-lucide="moon" width="24" height="24" aria-hidden="true"></i>
         </button>
 
         <div class="a11y-panel" id="a11y-panel" role="dialog" aria-label="Opções de acessibilidade" hidden>
             <p class="a11y-panel__title">Acessibilidade</p>
 
             <button type="button" class="a11y-option" id="a11y-escuro" aria-pressed="false">
-                <span aria-hidden="true">☾</span> Modo escuro
+                <i data-lucide="moon" width="16" height="16" aria-hidden="true"></i> Modo escuro
             </button>
 
             <button type="button" class="a11y-option" id="a11y-contraste" aria-pressed="false">
-                <span aria-hidden="true">◑</span> Contraste alto
+                <i data-lucide="contrast" width="16" height="16" aria-hidden="true"></i> Contraste alto
             </button>
 
             <p class="a11y-panel__label" id="a11y-fonte-label">Tamanho do texto</p>
             <div class="a11y-font" role="group" aria-labelledby="a11y-fonte-label">
-                <button type="button" id="a11y-menor" aria-label="Diminuir texto">A−</button>
+                <button type="button" id="a11y-menor" aria-label="Diminuir texto">
+                    <i data-lucide="minus" width="16" height="16" aria-hidden="true"></i>
+                </button>
                 <span id="a11y-fonte-valor">100%</span>
-                <button type="button" id="a11y-maior" aria-label="Aumentar texto">A+</button>
+                <button type="button" id="a11y-maior" aria-label="Aumentar texto">
+                    <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+                </button>
             </div>
 
             <button type="button" class="a11y-reset" id="a11y-reset">Restaurar padrão</button>
@@ -168,12 +182,15 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     document.body.appendChild(vlibras);
 
+    vlibrasDomPronto = true;
+    iniciarVlibras();
+
     // Botão nosso para FECHAR o VLibras. No celular, o "X" do próprio VLibras às vezes
     // fica escondido; este botão aparece embaixo, no meio da tela, sempre que ele abre.
     const fecharLibras = document.createElement("button");
     fecharLibras.type = "button";
     fecharLibras.className = "fechar-libras";
-    fecharLibras.textContent = "✕ Fechar Libras";
+    fecharLibras.innerHTML = '<i data-lucide="x" width="18" height="18" aria-hidden="true"></i> Fechar Libras';
     fecharLibras.hidden = true;
     document.body.appendChild(fecharLibras);
 
@@ -200,4 +217,8 @@ document.addEventListener("DOMContentLoaded", () => {
     new MutationObserver(() => { fecharLibras.hidden = !librasAberto(); })
         .observe(vlibras, { attributes: true, subtree: true, attributeFilter: ["class"] });
 
+    // Renderiza os ícones da Lucide inseridos no painel e no botão de fechar Libras
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 });
