@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Meus certificados | WomanTech</title>
+    <meta name="description"
+        content="Seus certificados do WomanTech: veja as trilhas em que você foi aprovada e salve o certificado em PDF.">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WomanTech">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Meus certificados | WomanTech">
+    <meta property="og:description"
+        content="Seus certificados do WomanTech: veja as trilhas em que você foi aprovada e salve o certificado em PDF.">
+    <meta property="og:url" content="https://isabella-cavalcanti.github.io/WomanTechSite/certificados.html">
+    <meta property="og:image"
+        content="https://isabella-cavalcanti.github.io/WomanTechSite/assets/icones/og-womantech.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -20,6 +34,7 @@
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="js/auth.js?v=2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/script.js?v=6" defer></script>
     <script src="js/certificados.js" defer></script>
 </head>
@@ -38,7 +53,9 @@
 
         <section class="section">
             <div class="container">
-                <div class="portal-lista" id="lista-certificados" aria-live="polite"><p>Carregando...</p></div>
+                <div class="portal-lista" id="lista-certificados" aria-live="polite">
+                    <p>Carregando...</p>
+                </div>
             </div>
         </section>
     </main>

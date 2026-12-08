@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Publicar projetos e eventos | WomanTech</title>
+    <meta name="description"
+        content="Área da equipe para publicar projetos e eventos na página Projetos & Eventos do WomanTech.">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WomanTech">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Publicar projetos e eventos | WomanTech">
+    <meta property="og:description"
+        content="Área da equipe para publicar projetos e eventos na página Projetos & Eventos do WomanTech.">
+    <meta property="og:url" content="https://isabella-cavalcanti.github.io/WomanTechSite/publicar-projetos.html">
+    <meta property="og:image"
+        content="https://isabella-cavalcanti.github.io/WomanTechSite/assets/icones/og-womantech.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -19,6 +33,7 @@
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="js/auth.js?v=2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/script.js?v=6" defer></script>
     <script src="js/publicar-projetos.js" defer></script>
 </head>
@@ -40,37 +55,46 @@
                     <h3 id="form-projeto-titulo">Novo registro</h3>
 
                     <label for="proj-titulo">Título</label>
-                    <input class="wt-input" id="proj-titulo" maxlength="150" placeholder="Ex.: Oficina de sites na escola X" aria-describedby="proj-titulo-erro">
+                    <input class="wt-input" id="proj-titulo" maxlength="150"
+                        placeholder="Ex.: Oficina de sites na escola X" aria-describedby="proj-titulo-erro">
                     <p class="field-error" id="proj-titulo-erro" hidden></p>
 
                     <div class="form-row">
                         <div><label for="proj-semestre">Semestre</label>
-                            <input class="wt-input" id="proj-semestre" placeholder="2026/2" aria-describedby="proj-semestre-erro">
-                            <p class="field-error" id="proj-semestre-erro" hidden></p></div>
+                            <input class="wt-input" id="proj-semestre" placeholder="2026/2"
+                                aria-describedby="proj-semestre-erro">
+                            <p class="field-error" id="proj-semestre-erro" hidden></p>
+                        </div>
                         <div><label for="proj-tipo">Tipo</label>
                             <select class="wt-input" id="proj-tipo">
                                 <option value="oficina">Oficina</option>
                                 <option value="evento">Evento</option>
                                 <option value="visita">Visita técnica</option>
                                 <option value="material">Material educativo</option>
-                            </select></div>
+                            </select>
+                        </div>
                     </div>
 
                     <label for="proj-descricao">Descrição</label>
-                    <textarea class="wt-input" id="proj-descricao" rows="3" maxlength="2000" aria-describedby="proj-descricao-erro"></textarea>
+                    <textarea class="wt-input" id="proj-descricao" rows="3" maxlength="2000"
+                        aria-describedby="proj-descricao-erro"></textarea>
                     <p class="field-error" id="proj-descricao-erro" hidden></p>
 
                     <label for="proj-link">Link para saber mais (opcional)</label>
-                    <input class="wt-input" id="proj-link" type="url" placeholder="https://instagram.com/p/..." aria-describedby="proj-link-erro">
+                    <input class="wt-input" id="proj-link" type="url" placeholder="https://instagram.com/p/..."
+                        aria-describedby="proj-link-erro">
                     <p class="field-error" id="proj-link-erro" hidden></p>
 
                     <label for="proj-foto">Foto de capa (opcional, JPG ou PNG até 3 MB)</label>
-                    <input class="wt-input" id="proj-foto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="proj-foto-erro proj-foto-dica">
-                    <p class="admin-small" id="proj-foto-dica">Só use fotos com autorização de quem aparece. Para menores de idade, é preciso autorização do responsável.</p>
+                    <input class="wt-input" id="proj-foto" type="file" accept="image/jpeg,image/png,image/webp"
+                        aria-describedby="proj-foto-erro proj-foto-dica">
+                    <p class="admin-small" id="proj-foto-dica">Só use fotos com autorização de quem aparece. Para
+                        menores de idade, é preciso autorização do responsável.</p>
                     <p class="field-error" id="proj-foto-erro" hidden></p>
 
                     <div class="form-actions">
-                        <button class="button button--outline" type="button" id="proj-cancelar" hidden>Cancelar edição</button>
+                        <button class="button button--outline" type="button" id="proj-cancelar" hidden>Cancelar
+                            edição</button>
                         <button class="button button--primary" type="submit" id="proj-salvar">Publicar</button>
                     </div>
                     <div class="form-status" id="proj-status" role="status" aria-live="polite" hidden></div>

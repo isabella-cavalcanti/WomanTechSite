@@ -5,6 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Curso | WomanTech</title>
+    <meta name="description"
+        content="Assista às aulas da trilha, acompanhe seu progresso e faça a prova final no WomanTech.">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WomanTech">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Curso | WomanTech">
+    <meta property="og:description"
+        content="Assista às aulas da trilha, acompanhe seu progresso e faça a prova final no WomanTech.">
+    <meta property="og:url" content="https://isabella-cavalcanti.github.io/WomanTechSite/curso.html">
+    <meta property="og:image"
+        content="https://isabella-cavalcanti.github.io/WomanTechSite/assets/icones/og-womantech.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -19,6 +33,7 @@
     <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="js/auth.js?v=2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/script.js?v=6" defer></script>
     <script src="js/curso.js" defer></script>
 </head>
@@ -43,8 +58,10 @@
                     <h2 id="aula-titulo"></h2>
                     <p class="portal-texto" id="aula-descricao"></p>
                     <div class="curso-acoes">
-                        <a class="button button--outline button--small" id="aula-material" target="_blank" rel="noopener noreferrer" hidden>Material de apoio</a>
-                        <button class="button button--primary button--small" type="button" id="btn-vista">Marcar como vista</button>
+                        <a class="button button--outline button--small" id="aula-material" target="_blank"
+                            rel="noopener noreferrer" hidden>Material de apoio</a>
+                        <button class="button button--primary button--small" type="button" id="btn-vista">Marcar como
+                            vista</button>
                     </div>
                 </article>
 
@@ -52,8 +69,10 @@
                 <aside class="curso-lateral">
                     <div class="wt-card">
                         <h2 class="curso-lateral__titulo">Seu progresso</h2>
-                        <p class="horas-numero"><b id="progresso-num">0</b> de <span id="progresso-total">0</span> aulas</p>
-                        <div class="horas-barra" role="img" id="progresso-barra" aria-label="Progresso"><span id="progresso-fill" style="width:0%"></span></div>
+                        <p class="horas-numero"><b id="progresso-num">0</b> de <span id="progresso-total">0</span> aulas
+                        </p>
+                        <div class="horas-barra" role="img" id="progresso-barra" aria-label="Progresso"><span
+                                id="progresso-fill" style="width:0%"></span></div>
                     </div>
 
                     <nav class="wt-card" aria-label="Aulas da trilha">

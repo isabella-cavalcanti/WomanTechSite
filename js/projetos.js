@@ -6,7 +6,12 @@
 // =============================================================
 
 const NOMES_TIPO_PROJETO = { oficina: "Oficina", evento: "Evento", visita: "Visita técnica", material: "Material educativo" };
-const ICONES_TIPO_PROJETO = { oficina: "▤", evento: "♟", visita: "⌂", material: "✣" };
+const ICONES_TIPO_PROJETO = {
+    oficina: "monitor",
+    evento: "calendar-days",
+    visita: "building-2",
+    material: "book-open"
+};
 let semestreEscolhido = "all";
 
 function cardProjeto(p) {
@@ -18,7 +23,7 @@ function cardProjeto(p) {
     const visual = p.foto_url
         ? `<div class="project-visual project-visual--foto"><img src="${escapar(p.foto_url)}" alt="Foto: ${escapar(p.titulo)}" loading="lazy"></div>`
         : `<div class="project-visual project-visual--plum" role="img" aria-label="${escapar(p.titulo)}">
-               <span class="project-visual-icon" aria-hidden="true">${ICONES_TIPO_PROJETO[p.tipo] || "✦"}</span></div>`;
+               <span class="project-visual-icon" aria-hidden="true"><i data-lucide="${ICONES_TIPO_PROJETO[p.tipo] || "sparkles"}" width="28" height="28"></i></span></div>`;
 
     card.innerHTML = `${visual}
         <div class="project-card-body"><span class="semester-badge">${escapar(p.semestre)}</span>

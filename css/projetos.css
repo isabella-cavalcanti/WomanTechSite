@@ -156,6 +156,9 @@
     position: absolute;
     right: 10px;
     bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: .63rem;
     color: rgba(255, 255, 255, .85)
 }
@@ -231,6 +234,7 @@
         min-height: 165px
     }
 }
+
 /* Projetos publicados pelo site */
 .project-visual--foto {
     overflow: hidden;

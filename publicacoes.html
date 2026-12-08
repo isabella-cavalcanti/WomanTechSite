@@ -5,6 +5,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Publicações | WomanTech</title>
+    <meta name="description" content="Notícias do WomanTech: entregas de certificados, eventos, conquistas e avisos.">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WomanTech">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Publicações | WomanTech">
+    <meta property="og:description"
+        content="Notícias do WomanTech: entregas de certificados, eventos, conquistas e avisos.">
+    <meta property="og:url" content="https://isabella-cavalcanti.github.io/WomanTechSite/publicacoes.html">
+    <meta property="og:image"
+        content="https://isabella-cavalcanti.github.io/WomanTechSite/assets/icones/og-womantech.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -14,6 +27,7 @@
     <link rel="stylesheet" href="css/acessibilidade.css?v=2">
     <link rel="stylesheet" href="css/publicacoes.css">
     <script src="js/acessibilidade.js?v=2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/script.js?v=6" defer></script>
     <script src="js/publicacoes.js" defer></script>
 </head>
@@ -33,11 +47,16 @@
             <div class="container">
                 <div class="pub-toolbar">
                     <div class="pub-filters" role="group" aria-label="Filtrar por categoria">
-                        <button type="button" class="filter-chip is-active" data-categoria="todas" aria-pressed="true">Todas</button>
-                        <button type="button" class="filter-chip" data-categoria="Certificados" aria-pressed="false">Certificados</button>
-                        <button type="button" class="filter-chip" data-categoria="Eventos" aria-pressed="false">Eventos</button>
-                        <button type="button" class="filter-chip" data-categoria="Conquistas" aria-pressed="false">Conquistas</button>
-                        <button type="button" class="filter-chip" data-categoria="Avisos" aria-pressed="false">Avisos</button>
+                        <button type="button" class="filter-chip is-active" data-categoria="todas"
+                            aria-pressed="true">Todas</button>
+                        <button type="button" class="filter-chip" data-categoria="Certificados"
+                            aria-pressed="false">Certificados</button>
+                        <button type="button" class="filter-chip" data-categoria="Eventos"
+                            aria-pressed="false">Eventos</button>
+                        <button type="button" class="filter-chip" data-categoria="Conquistas"
+                            aria-pressed="false">Conquistas</button>
+                        <button type="button" class="filter-chip" data-categoria="Avisos"
+                            aria-pressed="false">Avisos</button>
                     </div>
                     <span class="pub-count" id="pub-count" aria-live="polite"></span>
                 </div>
